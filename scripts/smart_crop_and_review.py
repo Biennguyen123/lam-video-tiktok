@@ -254,7 +254,7 @@ def build_picker_html(
     """Render a standalone 1-page interactive Review Studio (Images + Script Editor)."""
     records_json = json.dumps(records, ensure_ascii=False)
     script_json = json.dumps(
-        script_payload or {"folder_number": folder_num, "product_name": "", "lines": [""] * 10},
+        script_payload or {"folder_number": folder_num, "product_name": "", "scene_prompts": [""] * 10, "lines": [""] * 10},
         ensure_ascii=False,
     )
     safe_target = html.escape(target_dir)
@@ -308,8 +308,11 @@ def build_picker_html(
     #statusBar {{ font-size: 13px; padding: 10px 14px; border-radius: 8px; background: #1e293b; color: #93c5fd; display: none; margin-bottom: 14px; border: 1px solid #3b82f655; }}
     .pair-card {{ background: #171b24; border: 1px solid #262d3d; border-radius: 14px; padding: 16px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
     @media (max-width: 900px) {{ .pair-card {{ grid-template-columns: 1fr; }} }}
-    .line-box {{ display: flex; flex-direction: column; gap: 6px; }}
-    .line-box textarea {{ width: 100%; min-height: 98px; line-height: 1.5; resize: vertical; }}
+    .line-box {{ display: flex; flex-direction: column; gap: 8px; background: #12161f; padding: 12px; border-radius: 10px; border: 1px solid #222938; }}
+    .clip-row {{ display: flex; gap: 12px; align-items: flex-start; }}
+    .clip-thumb {{ width: 72px; aspect-ratio: 9/16; border-radius: 8px; object-fit: cover; border: 1px solid #334155; background: #090b0f; shrink: 0; }}
+    .line-box textarea {{ width: 100%; min-height: 88px; line-height: 1.5; resize: vertical; }}
+    .scene-input {{ width: 100%; min-height: 56px; line-height: 1.4; font-size: 12px; color: #cbd5e1; resize: vertical; }}
     .qa-ok {{ color: #4ade80; font-size: 12px; font-weight: 600; }}
     .qa-warn {{ color: #f87171; font-size: 12px; font-weight: 600; }}
     .hidden {{ display: none; }}
@@ -357,8 +360,9 @@ def build_picker_html(
     <div class="section-head">
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <span>Tên sản phẩm trên Excel:</span>
-        <input id="productNameInput" type="text" style="width:360px" placeholder="Ví dụ: Túi đeo chéo vải canvas cỡ lớn vừa A4" />
-        <span class="sub">File Excel: {safe_excel}</span>
+        <input id="productNameInput" type="text" style="width:320px" placeholder="Ví dụ: Túi đeo chéo vải canvas cỡ lớn vừa A4" />
+        <button class="btn-sec" onclick="autoSuggestScenesFromImages()">Tự gợi ý Cảnh (Col D) theo Ảnh đã chọn</button>
+        <span class="sub">Excel: {safe_excel}</span>
       </div>
       <span id="scriptSummary" class="sub"></span>
     </div>
@@ -443,11 +447,50 @@ function checkLineQA(text) {{
   return {{ words, issues }};
 }}
 
+function suggestSceneForClip(imgName, clipIdx) {{
+  const low = (imgName || '').toLowerCase();
+  const isPart1 = (clipIdx % 2 === 0);
+  if (low.includes('opening') || low.includes('pov')) {{
+    return isPart1
+      ? 'Giây 0-4 mở cận phom sản phẩm từ Ảnh 1-3; Giây 4-15 chuyển mượt sang góc POV đôi tay mở rộng kiểm tra bên trong (Ảnh 4) nói hào hứng.'
+      : 'Giây 0-5 cận chi tiết khóa kéo/bề mặt từ Ảnh 1-3; Giây 5-15 chuyển sang góc POV đôi tay mở rộng cho xem sức chứa và công năng thật (Ảnh 4).';
+  }}
+  if (low.includes('adjusting') || low.includes('test') || low.includes('hand')) {{
+    return isPart1
+      ? 'Giây 0-4 cận chất liệu sản phẩm từ Ảnh 1-3; Giây 4-15 chuyển sang góc POV đôi tay kiểm tra dây đeo/chi tiết độ bền (Ảnh 4) giới thiệu giá.'
+      : 'Giây 0-5 cận nút bấm và đường may từ Ảnh 1-3; Giây 5-15 chuyển mượt sang POV đôi tay chỉnh dây và test độ chắc chắn (Ảnh 4) rồi chỉ giỏ hàng.';
+  }}
+  if (low.includes('walking') || low.includes('street') || low.includes('lifestyle')) {{
+    return isPart1
+      ? 'Giây 0-5 lướt nhanh 2 góc nổi bật của sản phẩm từ Ảnh 1-3; Giây 5-15 cắt sang người mẫu mang/đeo sản phẩm sải bước ngoài phố (Ảnh 4) đọc deal hời.'
+      : 'Giây 0-5 cận phom dáng sản phẩm từ Ảnh 1-3; Giây 5-15 chuyển sang người mẫu đeo sản phẩm đi thực tế ngoài đời (Ảnh 4), xoay nhẹ khoe dáng và chỉ giỏ hàng.';
+  }}
+  if (low.includes('holding') || low.includes('warehouse')) {{
+    return isPart1
+      ? 'Giây 0-4 mở cận sản phẩm xoay nhẹ từ Ảnh 1-3; Giây 4-15 cắt ra người mẫu giữa tổng kho đông khách (Ảnh 4) giơ sản phẩm to rõ sát camera nói trực diện.'
+      : 'Giây 0-5 cận chi tiết chất liệu từ Ảnh 1-3; Giây 5-15 về người mẫu giữa tổng kho ôm sản phẩm ngang ngực (Ảnh 4), gật đầu tin cậy chỉ xuống giỏ hàng.';
+  }}
+  return isPart1
+    ? 'Giây 0-4 mở cận sản phẩm từ Ảnh 1-3; Giây 4-15 chuyển sang người mẫu cầm nổi bật sản phẩm ngang ngực (Ảnh 4) cười rạng rỡ giới thiệu ưu đãi.'
+    : 'Giây 0-5 cận chi tiết sử dụng thực tế từ Ảnh 1-3; Giây 5-15 về người mẫu cầm sản phẩm hoàn chỉnh (Ảnh 4), gật đầu chắc chắn chỉ tay góc dưới trái.';
+}}
+
+function autoSuggestScenesFromImages() {{
+  if (!SCRIPT_DATA.scene_prompts) SCRIPT_DATA.scene_prompts = new Array(10).fill('');
+  for (let i = 0; i < 10; i++) {{
+    const imgRel = modelSel.length ? modelSel[i % modelSel.length] : '';
+    SCRIPT_DATA.scene_prompts[i] = suggestSceneForClip(imgRel, i);
+  }}
+  renderScripts();
+}}
+
 function renderScripts() {{
   document.getElementById('productNameInput').value = SCRIPT_DATA.product_name || '';
   const list = document.getElementById('scriptList');
   list.innerHTML = '';
   const lines = SCRIPT_DATA.lines || [];
+  if (!SCRIPT_DATA.scene_prompts) SCRIPT_DATA.scene_prompts = new Array(10).fill('');
+  const scenes = SCRIPT_DATA.scene_prompts;
   let totalIssues = 0;
 
   for (let p = 0; p < 5; p++) {{
@@ -455,6 +498,10 @@ function renderScripts() {{
     const i2 = p * 2 + 1;
     const t1 = lines[i1] || '';
     const t2 = lines[i2] || '';
+    const s1 = scenes[i1] || '';
+    const s2 = scenes[i2] || '';
+    const img1 = modelSel.length ? modelSel[i1 % modelSel.length] : '';
+    const img2 = modelSel.length ? modelSel[i2 % modelSel.length] : '';
     const q1 = checkLineQA(t1);
     const q2 = checkLineQA(t2);
     totalIssues += q1.issues.length + q2.issues.length;
@@ -467,14 +514,30 @@ function renderScripts() {{
           <b>Cặp ${{p+1}} — Phần 1 (${{p+1}}-1: Hook & Neo giá)</b>
           <span id="qa_${{i1}}" class="${{q1.issues.length ? 'qa-warn' : 'qa-ok'}}">${{q1.words}} từ ${{q1.issues.length ? '• ' + q1.issues.join(', ') : '• Đạt'}}</span>
         </div>
-        <textarea oninput="onEditLine(${{i1}}, this.value)">${{t1}}</textarea>
+        <div class="clip-row">
+          ${{img1 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img1)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i1 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
+          <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+            <div class="sub">Đạo diễn cảnh (Col D — khớp ${{img1 ? 'Girl_' + String((i1 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i1}}]=this.value">${{s1}}</textarea>
+            <div class="sub">Lời thoại (Col B):</div>
+            <textarea oninput="onEditLine(${{i1}}, this.value)">${{t1}}</textarea>
+          </div>
+        </div>
       </div>
       <div class="line-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <b>Cặp ${{p+1}} — Phần 2 (${{p+1}}-2: Chứng minh & Chốt đơn)</b>
           <span id="qa_${{i2}}" class="${{q2.issues.length ? 'qa-warn' : 'qa-ok'}}">${{q2.words}} từ ${{q2.issues.length ? '• ' + q2.issues.join(', ') : '• Đạt'}}</span>
         </div>
-        <textarea oninput="onEditLine(${{i2}}, this.value)">${{t2}}</textarea>
+        <div class="clip-row">
+          ${{img2 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img2)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i2 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
+          <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+            <div class="sub">Đạo diễn cảnh (Col D — khớp ${{img2 ? 'Girl_' + String((i2 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i2}}]=this.value">${{s2}}</textarea>
+            <div class="sub">Lời thoại (Col B):</div>
+            <textarea oninput="onEditLine(${{i2}}, this.value)">${{t2}}</textarea>
+          </div>
+        </div>
       </div>
     `;
     list.appendChild(card);
@@ -501,6 +564,7 @@ function toggleSelect(cropRel, role) {{
     if (i >= 0) modelSel.splice(i, 1);
     else modelSel.push(cropRel);
   }}
+  renderScripts();
   renderImages();
 }}
 
@@ -509,12 +573,14 @@ function switchRole(idx) {{
   item.role = item.role === 'solo' ? 'model' : 'solo';
   soloSel = soloSel.filter(x => x !== item.crop_rel);
   modelSel = modelSel.filter(x => x !== item.crop_rel);
+  renderScripts();
   renderImages();
 }}
 
 function autoSelectDefault() {{
   soloSel = ITEMS.filter(x => x.role === 'solo').slice(0, 3).map(x => x.crop_rel);
   modelSel = ITEMS.filter(x => x.role === 'model').map(x => x.crop_rel);
+  renderScripts();
   renderImages();
 }}
 

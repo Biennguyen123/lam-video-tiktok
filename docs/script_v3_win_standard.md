@@ -12,7 +12,10 @@ Bóc tách trực tiếp từ các video AI doanh thu cao gần đây trên Kalo
    - **Túi xách:** ưu tiên `"các bác ơi"`, `"các chị em mình"`.
    - **Gia dụng:** ưu tiên `"anh chị ơi"`, `"các mẹ"`, hoặc mở trực tiếp bằng câu cảm xúc/hiện trạng.
 
----
+- **Độ dài & Khớp Ảnh 4 (`Col D` — Đạo diễn cảnh biến hóa):**
+  - Trong sheet **`V3-Win`**, `$F$2` và `$E$2` chỉ giữ phần **Quy tắc lõi siêu gọn (~55 từ)** (9:16 dọc, sạch chữ/watermark, 1 giọng nữ Việt 25–30t tự nhiên, khóa sản phẩm Ảnh 1–3).
+  - Cột **`D4:D13`** chứa **Đạo diễn cảnh biến hóa riêng cho từng clip `1-1`..`5-2`**, khớp chính xác với loại **Ảnh 4** đi kèm (`Tổng kho`, `POV mở túi/test`, `Đeo ngoài phố/After`) — tránh xung đột giữa chữ prompt và ảnh.
+  - Công thức cột `C`: `=$F$2&" 【CẢNH QUAY】 "&D4&" 【ĐỌC NGUYÊN VĂN LỜI THOẠI】 "&B4` (và `$E$2` cho Phần 2).
 
 ## 2. Quy tắc kỹ thuật (Giữ chuẩn để `@GrokKian_bot` đọc mượt)
 - **Số lượng:** Đúng **5 cặp** = **10 đoạn thoại** (`1-1`, `1-2`, ..., `5-1`, `5-2`).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Validate 10-line V2 TikTok scripts (5 pairs x 2 parts) and write them into the next
-available column (or matching folder column) in sheet V2-OK of FORM LAM video 15s.xlsx.
+Validate 10-line V2/V3 TikTok scripts (5 pairs x 2 parts) + optional 10 dynamic scene prompts (Col D),
+and write them into the next available column (or matching folder column) in sheet V3-Win / V2-OK.
 Supports both live open Excel (via EXCEL7 COM on OneDrive) and closed workbook (via openpyxl).
 """
 
@@ -65,7 +65,15 @@ def _is_excel_open(excel_path: Path) -> bool:
     return "OPEN" in res.stdout
 
 
-def _write_via_excel_com(excel_path: Path, sheet_name: str, folder_num: str, product_name: str, lines: list[str]) -> dict[str, Any]:
+def _write_via_excel_com(
+    excel_path: Path,
+    sheet_name: str,
+    folder_num: str,
+    product_name: str,
+    lines: list[str],
+    scene_prompts: list[str],
+    sync_active: bool,
+) -> dict[str, Any]:
     """Write directly into the live Excel window using EXCEL7 AccessibleObjectFromWindow."""
     payload = {
         "excel_path": str(excel_path),
@@ -73,6 +81,8 @@ def _write_via_excel_com(excel_path: Path, sheet_name: str, folder_num: str, pro
         "folder_num": folder_num,
         "product_name": product_name,
         "lines": lines,
+        "scene_prompts": scene_prompts,
+        "sync_active": sync_active,
     }
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tf:
         json.dump(payload, tf, ensure_ascii=False)
@@ -106,8 +116,7 @@ $wbName = Split-Path -Leaf $data.excel_path
 $proc = Get-Process EXCEL -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like "*$wbName*" } | Select-Object -First 1
 if (-not $proc) { throw "Excel workbook not open: $wbName" }
 
-$win = [GrokExcelWriterBinder]::GetExcelWindow($proc.MainHwnd)
-if (-not $win) { $win = [GrokExcelWriterBinder]::GetExcelWindow($proc.MainWindowHandle) }
+$win = [GrokExcelWriterBinder]::GetExcelWindow($proc.MainWindowHandle)
 $xl = $win.Application
 $wb = $xl.Workbooks.Item($wbName)
 $ws = $wb.Worksheets.Item($data.sheet_name)
@@ -140,12 +149,22 @@ $ws.Cells.Item(2, $targetCol).Value2 = [int]$folderKeyInt
 $ws.Cells.Item(3, $targetCol).Value2 = [string]$data.product_name
 for ($i = 0; $i -lt $data.lines.Count; $i++) {
     $ws.Cells.Item(4 + $i, $targetCol).Value2 = [string]$data.lines[$i]
+    if ($data.sync_active) {
+        $ws.Cells.Item(4 + $i, 2).Value2 = [string]$data.lines[$i]
+    }
+}
+if ($data.scene_prompts -and $data.scene_prompts.Count -eq $data.lines.Count) {
+    for ($i = 0; $i -lt $data.scene_prompts.Count; $i++) {
+        if ($data.scene_prompts[$i] -and ([string]$data.scene_prompts[$i]).Trim().Length -gt 0) {
+            $ws.Cells.Item(4 + $i, 4).Value2 = [string]$data.scene_prompts[$i]
+        }
+    }
 }
 $xl.Calculate()
-Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt"
+Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt sheet=$($data.sheet_name)"
 '''
     with tempfile.NamedTemporaryFile("w", suffix=".ps1", encoding="utf-8", delete=False) as psf:
-        psf.write(ps_script.replace("$proc.MainHwnd", "$proc.MainWindowHandle"))
+        psf.write(ps_script)
         ps_path = psf.name
 
     try:
@@ -161,7 +180,15 @@ Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt"
         Path(ps_path).unlink(missing_ok=True)
 
 
-def _write_via_openpyxl(excel_path: Path, sheet_name: str, folder_num: str, product_name: str, lines: list[str]) -> dict[str, Any]:
+def _write_via_openpyxl(
+    excel_path: Path,
+    sheet_name: str,
+    folder_num: str,
+    product_name: str,
+    lines: list[str],
+    scene_prompts: list[str],
+    sync_active: bool,
+) -> dict[str, Any]:
     wb = openpyxl.load_workbook(excel_path)
     ws = wb[sheet_name]
     folder_int = folder_num.lstrip("0") or folder_num
@@ -187,17 +214,25 @@ def _write_via_openpyxl(excel_path: Path, sheet_name: str, folder_num: str, prod
     ws.cell(3, target_col, product_name)
     for i, text in enumerate(lines):
         ws.cell(4 + i, target_col, text)
+        if sync_active:
+            ws.cell(4 + i, 2, text)
+
+    if len(scene_prompts) == len(lines):
+        for i, sp in enumerate(scene_prompts):
+            if str(sp).strip():
+                ws.cell(4 + i, 4, str(sp).strip())
 
     wb.save(excel_path)
     col_letter = openpyxl.utils.get_column_letter(target_col)
-    return {"mode": "openpyxl", "col": target_col, "col_letter": col_letter, "folder": folder_int}
+    return {"mode": "openpyxl", "col": target_col, "col_letter": col_letter, "folder": folder_int, "sheet": sheet_name}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="QA-check and write 10-line scripts into V2-OK.")
-    parser.add_argument("--script-json", required=True, help="JSON file with folder_number, product_name, lines[10].")
+    parser = argparse.ArgumentParser(description="QA-check and write 10-line scripts + Col D scenes into V3-Win / V2-OK.")
+    parser.add_argument("--script-json", required=True, help="JSON file with folder_number, product_name, lines[10], optional scene_prompts[10].")
     parser.add_argument("--excel", default=r"D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx", help="Excel workbook path.")
     parser.add_argument("--sheet", default="V3-Win", help="Target worksheet name (default: V3-Win; legacy: V2-OK).")
+    parser.add_argument("--no-sync-active", action="store_true", help="Do not sync lines into Col B (active preview column).")
     parser.add_argument("--dry-run", action="store_true", help="Only run QA check without modifying Excel.")
     args = parser.parse_args()
 
@@ -205,9 +240,10 @@ def main() -> None:
     folder_num = str(payload["folder_number"]).strip()
     product_name = str(payload["product_name"]).strip()
     lines = [str(x).strip() for x in payload["lines"]]
+    scene_prompts = [str(x).strip() for x in payload.get("scene_prompts", [])]
 
     warnings = qa_check_lines(lines)
-    print(f"QA_CHECK: folder={folder_num} | product={product_name} | lines={len(lines)} | warnings={len(warnings)}")
+    print(f"QA_CHECK: folder={folder_num} | product={product_name} | lines={len(lines)} | scenes={len(scene_prompts)} | warnings={len(warnings)}")
     for w in warnings:
         print(f"  [WARN] {w}")
 
@@ -215,10 +251,11 @@ def main() -> None:
         return
 
     excel_path = Path(args.excel)
+    sync_active = not args.no_sync_active
     if _is_excel_open(excel_path):
-        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, lines)
+        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, lines, scene_prompts, sync_active)
     else:
-        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, lines)
+        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, lines, scene_prompts, sync_active)
     print("RESULT:", json.dumps(info, ensure_ascii=False))
 
 
