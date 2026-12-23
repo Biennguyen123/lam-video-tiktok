@@ -1,0 +1,32 @@
+{
+  "default_channel": "gia_dung",
+  "channels": {
+    "gia_dung": {
+      "label": "Gia dụng đời sống",
+      "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
+      "sheet_name": "V2-OK",
+      "base_dir": "D:\\OneDrive\\kenh tiktok\\Men vigor\\VIDEO\\03-1218 - gia dung  -chua dang",
+      "alt_base_dirs": [
+        "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
+        "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\07-1119 gia dung - CHUA DANG"
+      ],
+      "flow_tool_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/117374a6-f86a-4eca-b7ad-35dbc5937409",
+      "models_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach",
+      "default_model_prefix": "Girl_",
+      "tone": "Gần gũi, thực tế đời sống, xưng 'em' gọi 'anh chị', nhấn vào tính tiện lợi, tiết kiệm thời gian và độ bền sử dụng trong nhà."
+    },
+    "tui_xach": {
+      "label": "Túi xách / Thời trang",
+      "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
+      "sheet_name": "V2-OK",
+      "base_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
+      "alt_base_dirs": [
+        "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\09 - 1208-tui xach chua dang"
+      ],
+      "flow_tool_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/117374a6-f86a-4eca-b7ad-35dbc5937409",
+      "models_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach",
+      "default_model_prefix": "Girl_",
+      "tone": "Trẻ trung, sành điệu, xưng 'em' gọi 'anh chị' hoặc 'các bác', nhấn vào phom dáng, chất da/vải, sức chứa đồ và phối đồ dễ đi làm đi chơi."
+    }
+  }
+}

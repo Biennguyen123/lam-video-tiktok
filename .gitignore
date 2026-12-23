@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*_SmartCropped/
+*.tmp
+*.log
+*_jobs.json
+*_results.json
+scripts_folder*.json
+.env
+.DS_Store
+Thumbs.db
