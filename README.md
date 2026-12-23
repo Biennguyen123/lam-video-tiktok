@@ -29,13 +29,15 @@ Bạn có thể gọi **từng skill nhỏ riêng lẻ** hoặc yêu cầu chạ
 | **4** | **Viết kịch bản & Cảnh quay `V3-Win`** | Tạo 5 cặp = 10 câu thoại `60–68` từ + 10 dòng **Đạo diễn cảnh biến hóa** khớp từng tấm Ảnh 4, gộp gọn chung vào **cột riêng của từng sản phẩm (`Q`, `R`, `S`...)** trên sheet **`V3-Win`** (làm sẵn nhiều sản phẩm trước, chạy Bot Tele sau không bao giờ bị đè cảnh của nhau). | [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md)<br>[docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Viết 5 cặp kịch bản + cảnh quay V3-Win cho sản phẩm folder 22 và điền vào Excel"* |
 | **5** | **Chạy Bot Tele & Ghép cặp thành phẩm** | Phối hợp với skill [video-bot-tele](https://github.com/Biennguyen123/video-bot-tele) gửi album 4 ảnh + script từ `V3-Win` lên `@GrokKian_bot`, tải `X-1.mp4` / `X-2.mp4`, bỏ qua cặp thiếu và tự ghép thành video ~30s hoàn chỉnh vào `video/THANH_PHAM/` (tùy chọn gắn nhãn giá `--add-badge`). | [scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Chạy Bot Tele sheet V3-Win folder 11 xong ghép cặp video thành phẩm luôn"* |
 | **6** | **Sơ đồ Kết nối Hệ thống & Graphify** | Tài liệu tổng hợp 3 sơ đồ Mermaid (5 chặng, kết nối giữa các repo & Graphify `video-bot-tele-app`, luồng dữ liệu 1 sản phẩm) kèm trang HTML tương tác offline để tra cứu nhanh bất cứ lúc nào. | [docs/so_do_ket_noi_he_thong.md](./docs/so_do_ket_noi_he_thong.md)<br>[docs/so_do_ket_noi.html](./docs/so_do_ket_noi.html) | *"Vẽ lại sơ đồ kết nối của quy trình TikTok Affiliate"* |
+| **7** | **Tạo Thoại Từ Ảnh Bằng Gemini (0 Tốn Token Antigravity)** | Chuyển toàn bộ khâu đọc ảnh sản phẩm + viết 5 cặp thoại 15s + tự sửa QA sang Gemini API (`gemini_script_gen.py`) hoặc tạo Gem trên Gemini Web (`gemini_gem_instruction.md`), giúp tiết kiệm gần như toàn bộ token trên Antigravity. | [scripts/gemini_script_gen.py](./scripts/gemini_script_gen.py)<br>[docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md)<br>Skill: `tao-thoai-gemini` | *"Tạo thoại từ ảnh sản phẩm trong thư mục này bằng Gemini cho folder 22"* |
 
 ---
 
 ## Yêu cầu trước khi sử dụng
 
 1. **Môi trường trên Windows:**
-   - **Python 3.11+** với các thư viện: `pillow`, `numpy`, `openpyxl` (`pip install pillow numpy openpyxl`).
+   - **Python 3.11+** với các thư viện: `pillow`, `numpy`, `openpyxl`, `google-genai` (`pip install pillow numpy openpyxl google-genai`).
+   - **Biến môi trường hoặc file `.env`** chứa `GEMINI_API_KEY` (dùng cho `gemini_script_gen.py`, tuyệt đối không đẩy lên GitHub).
    - **FFmpeg** đã cài và nằm trong `PATH`.
    - **PowerShell 5.1+** và Microsoft Excel (nếu giữ `FORM LAM video 15s.xlsx` mở trên OneDrive).
 2. **Tài khoản & Skill đi kèm:**
@@ -57,18 +59,26 @@ python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\smart_cr
 ```
 - Trình duyệt mở `http://127.0.0.1:8765/`. Bấm **Zoom+ / Cắt sâu** hoặc **Nới rộng** nếu cần, tick chọn 3 ảnh Nguyên liệu (`1, 2, 3`) + ảnh Tương tác (`Girl_01..`), rồi bấm **Xuất vào giai nen (<NN>)**.
 
-### Chặng 4: Kiểm tra QA & Ghi kịch bản vào Excel (`V3-Win` hoặc `V2-OK`)
+### Chặng 4: Tạo Thoại Bằng Gemini (Tiết kiệm Token) & Ghi Excel
 ```powershell
-# Kiểm tra độ dài từ, chữ số và từ nhạy cảm trước (chưa ghi file)
+# (A) Tạo 10 câu thoại trực tiếp từ ảnh SP bằng Gemini API (không tốn token Antigravity)
+python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\gemini_script_gen.py" `
+  --image-dir "D:\OneDrive\kenh tiktok\Tui xach\video\be nho\10-1216 - gia dung tui xach  -  chua dang\giai nen\22" `
+  --channel "tui_xach" `
+  --mode "V2-OK" `
+  --folder "22" `
+  --out ".\scripts_folder22.json"
+
+# (B) Kiểm tra độ dài từ, chữ số và từ nhạy cảm trước (chưa ghi file)
 python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
-  --script-json ".\scripts_folder11.json" `
-  --sheet "V3-Win" `
+  --script-json ".\scripts_folder22.json" `
+  --sheet "V2-OK" `
   --dry-run
 
-# Ghi trực tiếp vào cột trống tiếp theo của sheet V3-Win
+# (C) Ghi trực tiếp vào cột trống tiếp theo của sheet V2-OK (hoặc V3-Win)
 python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
-  --script-json ".\scripts_folder11.json" `
-  --sheet "V3-Win"
+  --script-json ".\scripts_folder22.json" `
+  --sheet "V2-OK"
 ```
 
 ### Chặng 5: Xuất job từ `V3-Win` & Ghép cặp thành phẩm (`X-1.mp4` + `X-2.mp4`)

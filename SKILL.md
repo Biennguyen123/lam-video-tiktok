@@ -44,8 +44,9 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
   ```
 - Người dùng xem lưới ảnh trên trình duyệt, chỉnh zoom/cắt sâu nếu cần, chọn 3 ảnh Nguyên liệu (`1.png`, `2.png`, `3.png`) + các ảnh tương tác (`Girl_01.png`..) và bấm **Xuất vào giai nen (<NN>)**.
 
-## Skill nhỏ 4: Viết Kịch Bản Thoại 15s `V3-Win` & Ghi Excel
-- Đọc [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md) (hoặc [docs/script_v2_standard.md](./docs/script_v2_standard.md) nếu dùng sheet `V2-OK` cũ).
+## Skill nhỏ 4: Tạo Thoại Bằng Gemini (Tiết kiệm Token) & Ghi Excel
+- **Ưu tiên tiết kiệm token:** Thay vì tự đọc ảnh và viết thoại trên Antigravity, gọi `scripts/gemini_script_gen.py` (hoặc dùng skill `tao-thoai-gemini`) để Gemini API đọc ảnh và xuất JSON chuẩn QA (`warnings=0`). Nếu dùng Gemini Web miễn phí, xem [docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md).
+- Đọc [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md) (hoặc [docs/script_v2_standard.md](./docs/script_v2_standard.md) cho luồng ổn định `V2-OK`).
 - Viết đủ 5 cặp = 10 câu thoại (`60–68` từ/câu, số viết thành chữ tiếng Việt, đưa neo giá lên giữa Phần 1, nêu tình huống dùng thật ở Phần 2, không emoji/từ nhạy cảm TikTok) kèm 10 `scene_prompts` biến hóa khớp từng Ảnh 4.
 - Lưu ra JSON (`folder_number`, `product_name`, `scene_prompts`, `lines`) — `excel_v2ok_writer.py` tự kiểm tra QA lời thoại và **gộp gọn `【CẢNH QUAY】 + 【ĐỌC NGUYÊN VĂN LỜI THOẠI】` vào ngay cột riêng của sản phẩm (`Q`, `R`, `S`...)** trên sheet **`V3-Win`** (giúp chuẩn bị sẵn nhiều sản phẩm trước mà không đè cảnh của nhau):
   ```powershell
