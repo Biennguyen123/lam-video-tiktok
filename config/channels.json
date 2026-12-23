@@ -1,12 +1,12 @@
 {
   "default_channel": "gia_dung",
-  "default_sheet": "V3-Win",
+  "default_sheet": "V2-OK",
   "channels": {
     "gia_dung": {
       "label": "Gia dụng đời sống",
       "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
-      "sheet_name": "V3-Win",
-      "legacy_sheet_name": "V2-OK",
+      "sheet_name": "V2-OK",
+      "experimental_sheet_name": "V3-Win",
       "base_dir": "D:\\OneDrive\\kenh tiktok\\Men vigor\\VIDEO\\03-1218 - gia dung  -chua dang",
       "alt_base_dirs": [
         "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
@@ -21,8 +21,8 @@
     "tui_xach": {
       "label": "Túi xách / Thời trang",
       "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
-      "sheet_name": "V3-Win",
-      "legacy_sheet_name": "V2-OK",
+      "sheet_name": "V2-OK",
+      "experimental_sheet_name": "V3-Win",
       "base_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
       "alt_base_dirs": [
         "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\09 - 1208-tui xach chua dang"

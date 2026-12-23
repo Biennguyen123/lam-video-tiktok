@@ -232,7 +232,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="QA-check and pack scenes + dialogue into product column in V3-Win / V2-OK.")
     parser.add_argument("--script-json", required=True, help="JSON file with folder_number, product_name, lines[10], optional scene_prompts[10].")
     parser.add_argument("--excel", default=r"D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx", help="Excel workbook path.")
-    parser.add_argument("--sheet", default="V3-Win", help="Target worksheet name (default: V3-Win; legacy: V2-OK).")
+    parser.add_argument("--sheet", default="V2-OK", help="Target worksheet name (default: V2-OK; experimental: V3-Win).")
     parser.add_argument("--no-sync-active", action="store_true", help="Do not sync into Col B (active preview column).")
     parser.add_argument("--dry-run", action="store_true", help="Only run QA check without modifying Excel.")
     args = parser.parse_args()

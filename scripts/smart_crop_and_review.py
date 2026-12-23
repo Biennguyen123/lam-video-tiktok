@@ -249,7 +249,7 @@ def build_picker_html(
     folder_num: str,
     script_payload: dict[str, Any] | None = None,
     excel_path: str = r"D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx",
-    sheet_name: str = "V3-Win",
+    sheet_name: str = "V2-OK",
 ) -> str:
     """Render a standalone 1-page interactive Review Studio (Images + Script Editor)."""
     records_json = json.dumps(records, ensure_ascii=False)
@@ -326,7 +326,7 @@ def build_picker_html(
   </div>
   <div class="controls">
     <label class="sub">Folder: <input id="folderInput" type="text" value="{safe_folder}" style="width:54px" /></label>
-    <label class="sub">Sheet: <select id="sheetInput"><option value="V3-Win" {"selected" if safe_sheet=="V3-Win" else ""}>V3-Win</option><option value="V2-OK" {"selected" if safe_sheet=="V2-OK" else ""}>V2-OK</option></select></label>
+    <label class="sub">Sheet: <select id="sheetInput"><option value="V2-OK" {"selected" if safe_sheet=="V2-OK" else ""}>V2-OK (Ổn định)</option><option value="V3-Win" {"selected" if safe_sheet=="V3-Win" else ""}>V3-Win (Thử nghiệm)</option></select></label>
     <label class="sub">Thư mục xuất: <input id="targetInput" type="text" value="{safe_target}" style="width:280px" /></label>
     <button class="btn-sec" onclick="autoSelectDefault()">Chọn nhanh Ảnh</button>
     <button class="btn-primary" onclick="exportAll(false)">Chỉ Xuất Ảnh</button>
@@ -784,7 +784,7 @@ def main() -> None:
     parser.add_argument("--folder", default="01", help="Target folder number inside giai nen/.")
     parser.add_argument("--script-json", default="", help="Optional 10-line script JSON to edit & approve alongside images.")
     parser.add_argument("--excel", default=r"D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx", help="Excel workbook path.")
-    parser.add_argument("--sheet", default="V3-Win", help="Target Excel sheet (V3-Win or V2-OK).")
+    parser.add_argument("--sheet", default="V2-OK", help="Target Excel sheet (default: V2-OK; experimental: V3-Win).")
     parser.add_argument("--bottom-trim", type=float, default=0.14, help="Bottom watermark trim fraction (default 0.14).")
     parser.add_argument("--max-zoom", type=float, default=1.25, help="Max auto-zoom factor (default 1.25).")
     parser.add_argument("--serve", action="store_true", help="Start local web Review Studio.")

@@ -48,11 +48,11 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
 - **Ưu tiên tiết kiệm token:** Thay vì tự đọc ảnh và viết thoại trên Antigravity, gọi `scripts/gemini_script_gen.py` (hoặc dùng skill `tao-thoai-gemini`) để Gemini API đọc ảnh và xuất JSON chuẩn QA (`warnings=0`). Nếu dùng Gemini Web miễn phí, xem [docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md).
 - Đọc [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md) (hoặc [docs/script_v2_standard.md](./docs/script_v2_standard.md) cho luồng ổn định `V2-OK`).
 - Viết đủ 5 cặp = 10 câu thoại (`60–68` từ/câu, số viết thành chữ tiếng Việt, đưa neo giá lên giữa Phần 1, nêu tình huống dùng thật ở Phần 2, không emoji/từ nhạy cảm TikTok) kèm 10 `scene_prompts` biến hóa khớp từng Ảnh 4.
-- Lưu ra JSON (`folder_number`, `product_name`, `scene_prompts`, `lines`) — `excel_v2ok_writer.py` tự kiểm tra QA lời thoại và **gộp gọn `【CẢNH QUAY】 + 【ĐỌC NGUYÊN VĂN LỜI THOẠI】` vào ngay cột riêng của sản phẩm (`Q`, `R`, `S`...)** trên sheet **`V3-Win`** (giúp chuẩn bị sẵn nhiều sản phẩm trước mà không đè cảnh của nhau):
+- Lưu ra JSON (`folder_number`, `product_name`, `scene_prompts`, `lines`) — mặc định ghi vào sheet ổn định **`V2-OK`** (hoặc chỉ định `--sheet "V3-Win"` khi chạy test A/B). `excel_v2ok_writer.py` tự kiểm tra QA lời thoại và hỗ trợ cả khi Excel đang mở (`EXCEL7` COM) lẫn khi đóng file:
   ```powershell
   python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
     --script-json ".\scripts_folder<NN>.json" `
-    --sheet "V3-Win"
+    --sheet "V2-OK"
   ```
 
 ## Skill nhỏ 5: Đẩy Bot Tele (`@GrokKian_bot`) & Tự Động Ghép Cặp Thành Phẩm
