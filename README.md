@@ -1,6 +1,9 @@
-# Làm Video TikTok Affiliate 5 Chặng (`lam-video-tiktok`)
+# Làm Video TikTok Affiliate 5 Chặng (`lam-video-tiktok` — Bản Kalodata Win V3)
 
-Bộ skill & công cụ tự động hóa quy trình làm video review TikTok Affiliate (chủ yếu cho 2 ngành **Gia dụng đời sống** và **Túi xách / Thời trang**) theo mô hình **Human-in-the-loop**: AI làm toàn bộ khâu lọc dữ liệu, tạo/cắt ảnh, viết kịch bản vào Excel, gửi Bot Telegram và ghép cặp video; bạn chỉ duyệt nhanh tại các điểm chốt để kiểm soát chất lượng bán hàng.
+Bộ skill & công cụ tự động hóa quy trình làm video review TikTok Affiliate (chủ yếu cho 2 ngành **Gia dụng đời sống** và **Túi xách / Thời trang**) theo mô hình **Human-in-the-loop**, đã nâng cấp đồng bộ 3 tầng theo cấu trúc các video AI doanh thu cao thực tế trên Kalodata:
+- **Tầng 1 (Google Flow):** Tool **`khunghinh_win_pro`** tạo 4 nhóm khung hình ăn khách (`Tổng kho đông khách`, `POV đôi tay test công năng / mở ngăn`, `Đeo hoặc thành quả thực tế`, `3 ảnh solo nguyên liệu`).
+- **Tầng 2 (Excel Bot Tele):** Sheet mới **`V3-Win`** trong `FORM LAM video 15s.xlsx` dùng nhịp cắt 3 cảnh mượt trong 15s (giữ nguyên sheet `V2-OK` cũ để đối chứng).
+- **Tầng 3 (Lời thoại & Hậu kỳ):** Chuẩn kịch bản **`V3-Win`** (mở bằng lợi ích/tổng kho/biến hóa, neo giá sớm ở giữa Phần 1, tình huống dùng thật ở Phần 2) + tùy chọn gắn nhãn `"Giá có thể thay đổi khi hết khuyến mãi"` khi ghép cặp.
 
 ---
 
@@ -10,11 +13,11 @@ Bạn có thể gọi **từng skill nhỏ riêng lẻ** hoặc yêu cầu chạ
 
 | STT | Tên skill nhỏ | Công dụng chính | Công cụ / File xử lý | Cách gọi nhanh bằng tiếng Việt |
 | :-: | :--- | :--- | :--- | :--- |
-| **1** | **Lọc sản phẩm Win Kalodata** | Áp bộ lọc tối ưu cho tài khoản Kalodata Free 7 ngày (không tốn lượt xem thừa), chấm điểm 100 điểm theo tiêu chí *Win + Dễ làm ảnh AI*, xuất Top 5–10 sản phẩm để bạn duyệt. | [docs/kalodata_win_guide.md](./docs/kalodata_win_guide.md) | *"Tìm sản phẩm gia dụng win trên Kalodata cho tôi duyệt"* hoặc *"Chấm điểm danh sách Kalodata này giúp tôi"* |
-| **2** | **Tạo ảnh AI Google Flow V2** | Vận hành Flow Tool **`khunghinhchuan V2`**: chọn đúng ngành (`Gia dụng` / `Túi xách`), AI tự đọc ảnh sản phẩm điền sẵn *Tên thương hiệu + Thông tin SP + Lệnh bối cảnh*, tạo chuẩn số lượng khớp Bot Tele (`3 Solo + 6 hoặc 10 Người`). | Flow Tool `khunghinhchuan V2` | *"Mở Google Flow V2, tự điền thông tin từ ảnh sản phẩm và tạo bộ 3 Solo + 10 Người"* |
-| **3** | **Smart-Crop & Duyệt ảnh 1 trang** | Tự động cắt bỏ watermark AI ở đáy ảnh, phát hiện vùng sản phẩm/người mẫu để zoom nổi bật chuẩn `9:16` (`1080x1920`), rồi mở trang web duyệt ảnh 1-click để xuất thẳng thành `1.png`, `2.png`, `3.png` và `Girl_01..10.png` vào `giai nen/<NN>/`. | [scripts/smart_crop_and_review.py](./scripts/smart_crop_and_review.py) | *"Smart-crop thư mục ảnh vừa tải từ Flow và mở trang duyệt nhanh cho folder 11"* |
-| **4** | **Viết kịch bản V2 & Điền Excel `V2-OK`** | Tạo 5 cặp (10 câu thoại, 60–68 từ/phần), chuyển toàn bộ số sang chữ tiếng Việt, loại từ khóa dễ bóp tương tác TikTok, kiểm tra QA rồi tự động ghi vào cột trống tiếp theo trong sheet `V2-OK` của `FORM LAM video 15s.xlsx` (kể cả khi Excel đang mở trên OneDrive). | [docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Viết 5 cặp kịch bản mới cho sản phẩm folder 11 và điền vào Excel V2-OK"* |
-| **5** | **Chạy Bot Tele & Ghép cặp thành phẩm** | Phối hợp với skill [video-bot-tele](https://github.com/Biennguyen123/video-bot-tele) gửi album 4 ảnh + script lên `@GrokKian_bot`, tải `X-1.mp4` / `X-2.mp4`, kiểm tra cặp đủ và tự động ghép thành video ~30s hoàn chỉnh vào `video/THANH_PHAM/` (bỏ qua cặp thiếu để không lệch). | [scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Chạy Bot Tele folder 11 xong ghép cặp video thành phẩm luôn cho tôi"* |
+| **1** | **Lọc sản phẩm & Video AI Win Kalodata** | Áp bộ lọc tối ưu cho tài khoản Kalodata Free 7 ngày (không tốn lượt xem thừa), chấm điểm 100đ (*Win + Dễ làm ảnh AI*), hoặc quét `Is AI video: Yes` để bóc tách cấu trúc đối thủ doanh thu cao. | [docs/kalodata_win_guide.md](./docs/kalodata_win_guide.md) | *"Tìm sản phẩm gia dụng win trên Kalodata cho tôi duyệt"* hoặc *"Xem video AI túi xách doanh thu cao trên Kalodata"* |
+| **2** | **Tạo ảnh AI Google Flow (`khunghinh_win_pro`)** | Vận hành Flow Tool **`khunghinh_win_pro`**: chọn ngành (`Gia dụng` / `Túi xách`), AI tự điền *Tên thương hiệu + Thông tin SP + Lệnh bối cảnh* từ ảnh SP, tạo chuẩn `3 Solo + 6 hoặc 10 Ảnh tương tác` theo 3 khung hình win (`warehouse_crowd`, `pov_action`, `lifestyle_action`). | Flow Tool [`khunghinh_win_pro`](https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d) | *"Mở Google Flow khunghinh_win_pro và tạo bộ 3 Solo + 10 ảnh tương tác"* |
+| **3** | **Smart-Crop & Duyệt ảnh 1 trang** | Tự cắt bỏ watermark AI đáy ảnh, nhận diện chủ thể để zoom nổi bật chuẩn `9:16` (`1080x1920`), tự phân loại ảnh Solo và ảnh Tương tác (`warehouse_crowd`, `pov_action`, `lifestyle_action`), mở trang duyệt 1-click để xuất thẳng `1..3.png` & `Girl_01..10.png` vào `giai nen/<NN>/`. | [scripts/smart_crop_and_review.py](./scripts/smart_crop_and_review.py) | *"Smart-crop thư mục ảnh vừa tải từ Flow và mở trang duyệt nhanh cho folder 11"* |
+| **4** | **Viết kịch bản `V3-Win` & Điền Excel** | Tạo 5 cặp = 10 câu thoại `60–68` từ theo công thức Kalodata Win (đưa neo giá lên giữa Phần 1, tình huống dùng thật ở Phần 2), chuyển số thành chữ, loại từ nhạy cảm TikTok, kiểm tra QA và ghi thẳng vào cột trống tiếp theo trên sheet **`V3-Win`** (hoặc `V2-OK`). | [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md)<br>[docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Viết 5 cặp kịch bản V3-Win cho sản phẩm folder 11 và điền vào Excel"* |
+| **5** | **Chạy Bot Tele & Ghép cặp thành phẩm** | Phối hợp với skill [video-bot-tele](https://github.com/Biennguyen123/video-bot-tele) gửi album 4 ảnh + script từ `V3-Win` lên `@GrokKian_bot`, tải `X-1.mp4` / `X-2.mp4`, bỏ qua cặp thiếu và tự ghép thành video ~30s hoàn chỉnh vào `video/THANH_PHAM/` (tùy chọn gắn nhãn giá `--add-badge`). | [scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Chạy Bot Tele sheet V3-Win folder 11 xong ghép cặp video thành phẩm luôn"* |
 
 ---
 
@@ -22,12 +25,12 @@ Bạn có thể gọi **từng skill nhỏ riêng lẻ** hoặc yêu cầu chạ
 
 1. **Môi trường trên Windows:**
    - **Python 3.11+** với các thư viện: `pillow`, `numpy`, `openpyxl` (`pip install pillow numpy openpyxl`).
-   - **FFmpeg** đã cài và nằm trong `PATH` (để ghép cặp video tự động).
+   - **FFmpeg** đã cài và nằm trong `PATH`.
    - **PowerShell 5.1+** và Microsoft Excel (nếu giữ `FORM LAM video 15s.xlsx` mở trên OneDrive).
 2. **Tài khoản & Skill đi kèm:**
    - **Telegram MCP + skill [`video-bot-tele`](https://github.com/Biennguyen123/video-bot-tele)**: Cần cài đặt sẵn nếu dùng Chặng 5.
-   - **Google Flow (`khunghinhchuan V2`)**: Đăng nhập tài khoản Google trên trình duyệt khi chạy Chặng 2.
-   - **Kalodata (bản Free 7 ngày)**: Đăng nhập tài khoản hiện hành (hoặc gửi ảnh chụp danh sách) khi chạy Chặng 1.
+   - **Google Flow (`khunghinh_win_pro`)**: Đăng nhập tài khoản Google trên trình duyệt khi chạy Chặng 2.
+   - **Kalodata (bản Free 7 ngày)**: Đăng nhập tài khoản hiện hành khi chạy Chặng 1.
 
 ---
 
@@ -41,30 +44,40 @@ python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\smart_cr
   --folder "11" `
   --serve
 ```
-- Trình duyệt sẽ tự mở địa chỉ `http://127.0.0.1:8765/`.
-- Bạn có thể bấm **Zoom+ / Cắt sâu** hoặc **Nới rộng** trên từng ảnh nếu muốn chỉnh khung, tick chọn 3 ảnh Nguyên liệu (`1, 2, 3`) + các ảnh Người mẫu (`Girl_01..`), rồi bấm **Xuất vào giai nen (<NN>)**.
+- Trình duyệt mở `http://127.0.0.1:8765/`. Bấm **Zoom+ / Cắt sâu** hoặc **Nới rộng** nếu cần, tick chọn 3 ảnh Nguyên liệu (`1, 2, 3`) + ảnh Tương tác (`Girl_01..`), rồi bấm **Xuất vào giai nen (<NN>)**.
 
-### Chặng 4: Kiểm tra QA & Ghi kịch bản vào Excel `V2-OK`
+### Chặng 4: Kiểm tra QA & Ghi kịch bản vào Excel (`V3-Win` hoặc `V2-OK`)
 ```powershell
-# Kiểm tra độ dài từ, số viết thành chữ và từ nhạy cảm trước (chưa ghi file)
+# Kiểm tra độ dài từ, chữ số và từ nhạy cảm trước (chưa ghi file)
 python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
   --script-json ".\scripts_folder11.json" `
+  --sheet "V3-Win" `
   --dry-run
 
-# Ghi trực tiếp vào cột trống tiếp theo của sheet V2-OK
+# Ghi trực tiếp vào cột trống tiếp theo của sheet V3-Win
 python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
-  --script-json ".\scripts_folder11.json"
+  --script-json ".\scripts_folder11.json" `
+  --sheet "V3-Win"
 ```
 
-### Chặng 5: Tự động ghép cặp video thành phẩm (`X-1.mp4` + `X-2.mp4`)
+### Chặng 5: Xuất job từ `V3-Win` & Ghép cặp thành phẩm (`X-1.mp4` + `X-2.mp4`)
 ```powershell
+# 1. Xuất danh sách job từ sheet V3-Win cho Bot Tele
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\skills\video-bot-tele\scripts\export_excel_jobs.ps1" `
+  -FolderNumber "11" `
+  -ExcelPath "D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx" `
+  -SheetName "V3-Win" `
+  -BaseDir "D:\OneDrive\kenh tiktok\Men vigor\VIDEO\03-1218 - gia dung  -chua dang" `
+  -OutJobsJson ".\folder11_jobs.json"
+
+# 2. Sau khi tải video xong, ghép cặp thành phẩm (thêm --add-badge nếu muốn hiện nhãn giá vàng góc dưới phải)
 python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\auto_merge_pairs.py" `
   --video-dir "D:\OneDrive\kenh tiktok\Men vigor\VIDEO\03-1218 - gia dung  -chua dang\video" `
   --results ".\folder11_results.json" `
   --folder "11" `
-  --product "Ke gia vi xoay"
+  --product "Ke gia vi xoay" `
+  --add-badge
 ```
-- Video ghép hoàn chỉnh sẽ nằm trong thư mục `video\THANH_PHAM\`. Mọi cặp thiếu 1 trong 2 file sẽ được bỏ qua kèm cảnh báo rõ ràng để tránh ghép lệch thoại.
 
 ---
 

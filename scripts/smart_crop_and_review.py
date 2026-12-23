@@ -29,11 +29,24 @@ IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
 
 
 def classify_role(filename: str) -> str:
-    """Classify an image file as 'solo' or 'model' based on Flow V2/V1 naming conventions."""
+    """Classify an image file as 'solo' or 'model' based on Flow Win Pro / V2 / V1 naming conventions."""
     low = filename.lower()
     if "_solo_" in low or "product_solo" in low or re.match(r"^[123]\.(png|jpg|jpeg|webp)$", low):
         return "solo"
-    if any(k in low for k in ("_model_", "store_review", "factory_review", "free_review", "girl_", "woman_")):
+    if any(
+        k in low
+        for k in (
+            "_model_",
+            "warehouse_crowd",
+            "pov_action",
+            "lifestyle_action",
+            "store_review",
+            "factory_review",
+            "free_review",
+            "girl_",
+            "woman_",
+        )
+    ):
         return "model"
     return "model"
 
