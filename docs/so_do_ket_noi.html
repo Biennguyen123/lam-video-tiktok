@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sơ đồ Kết nối Tổng thể — TikTok Affiliate 5 Chặng</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #161a23;
+      --sidebar: #11141c;
+      --border: #2a3142;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #1e293b;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --code: #93c5fd;
+      --c1: #f59e0b;
+      --c2: #3b82f6;
+      --c3: #10b981;
+      --c4: #a855f7;
+      --c5: #ec4899;
+      --c6: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--fg); padding: 18px; }
+    .wrap { max-width: 1360px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 18px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { cursor: pointer; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; background: var(--secondary); color: var(--fg); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; padding: 10px 14px; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: var(--success); }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
+    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+    .svg-box { overflow-x: auto; }
+    svg { width: 100%; min-width: 780px; height: auto; display: block; user-select: none; }
+    .node-group { cursor: pointer; transition: opacity 0.18s; }
+    .edge-line { transition: opacity 0.18s, stroke-width 0.18s; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .insp-title { font-size: 16px; font-weight: 700; margin: 6px 0; }
+    .insp-badge { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--secondary); color: var(--fg); margin-bottom: 8px; }
+    .insp-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0 0 12px; }
+    .path-box { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--code); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; word-break: break-all; }
+    ul { margin: 4px 0 12px; padding-left: 18px; font-size: 12px; line-height: 1.5; }
+    code { color: var(--code); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card header">
+      <div>
+        <h1>Sơ đồ Kết nối Graphify — Hệ thống TikTok Affiliate 5 Chặng</h1>
+        <div class="sub">Click vào từng nút để xem vị trí tệp, các hàm đã index trên Graphify và luồng tách bạch Production (<code>V2-OK</code>) vs Thử nghiệm (<code>V3-Win</code>).</div>
+      </div>
+      <div class="filters">
+        <button onclick="setFilter('all')" id="btn-all" class="btn active">Tất cả (22 nút)</button>
+        <button onclick="setFilter('prod')" id="btn-prod" class="btn">Luồng ổn định (V2-OK)</button>
+        <button onclick="setFilter('exp')" id="btn-exp" class="btn">Nhánh thử nghiệm (V3-Win)</button>
+        <button onclick="setFilter('graphify')" id="btn-graphify" class="btn">Đã index Graphify</button>
+      </div>
+    </div>
+
+    <div class="card banner">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <span class="pill pill-ok">Đã index Graphify: video-bot-tele-app (395 nodes · 1,147 edges)</span>
+        <span class="pill pill-warn">Chờ slot Free (3/3): lam-video-tiktok &amp; video-bot-tele</span>
+      </div>
+      <span class="sub">Workspace: <code>nguyen-s-workspace-f0b310</code> (Free)</span>
+    </div>
+
+    <div class="main-grid">
+      <div class="card svg-box">
+        <svg id="graphSvg" viewBox="0 0 1120 720">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"></path>
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"></path>
+            </marker>
+          </defs>
+          <g opacity="0.6">
+            <rect x="14" y="16" width="166" height="688" rx="12" fill="var(--sidebar)" stroke="var(--border)" stroke-dasharray="4 4"></rect>
+            <text x="97" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c1)">1. KALODATA</text>
+            <rect x="194" y="16" width="182" height="688" rx="12" fill="var(--sidebar)" stroke="var(--border)" stroke-dasharray="4 4"></rect>
+            <text x="285" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">2. GOOGLE FLOW</text>
+            <rect x="390" y="16" width="184" height="688" rx="12" fill="var(--sidebar)" stroke="var(--border)" stroke-dasharray="4 4"></rect>
+            <text x="482" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c3)">3. DUYỆT &amp; CẮT</text>
+            <rect x="588" y="16" width="210" height="688" rx="12" fill="var(--sidebar)" stroke="var(--border)" stroke-dasharray="4 4"></rect>
+            <text x="693" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c4)">4. KỊCH BẢN &amp; EXCEL</text>
+            <rect x="812" y="16" width="294" height="688" rx="12" fill="var(--sidebar)" stroke="var(--border)" stroke-dasharray="4 4"></rect>
+            <text x="959" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c5)">5. BOT TELE &amp; GHÉP</text>
+          </g>
+          <g id="edgesLayer"></g>
+          <g id="nodesLayer"></g>
+        </svg>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--c1)"></i>1. Kalodata</span>
+          <span><i class="dot" style="background:var(--c2)"></i>2. Google Flow</span>
+          <span><i class="dot" style="background:var(--c3)"></i>3. Smart-Crop</span>
+          <span><i class="dot" style="background:var(--c4)"></i>4. Kịch bản &amp; Excel</span>
+          <span><i class="dot" style="background:var(--c5)"></i>5. Bot Tele &amp; Ghép</span>
+          <span><i class="dot" style="background:var(--c6)"></i>Chuẩn Rule</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sub" style="text-transform:uppercase; font-weight:700;">Chi tiết Nút kết nối</div>
+        <div id="inspTitle" class="insp-title"></div>
+        <div id="inspBadge" class="insp-badge"></div>
+        <p id="inspDesc" class="insp-desc"></p>
+        <div class="sub" style="font-weight:700; margin-bottom:4px;">Đường dẫn / Repo:</div>
+        <div id="inspPath" class="path-box">—</div>
+        <div class="sub" style="font-weight:700; margin-top:12px;">Nhận dữ liệu từ (Inputs):</div>
+        <ul id="inspIn"></ul>
+        <div class="sub" style="font-weight:700;">Đẩy dữ liệu tới (Outputs):</div>
+        <ul id="inspOut"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NODES = [
+      { id: 'kalo_web', x: 97, y: 120, w: 142, h: 64, stage: 1, track: ['prod', 'exp'], title: 'Kalodata Free', sub: '7 ngày/acc · Top Win', path: 'https://www.kalodata.com/product & /video', desc: 'Quét bảng sản phẩm & video AI (Is AI video: Yes) tiết kiệm lượt xem chi tiết.', badge: 'Nguồn dữ liệu' },
+      { id: 'kalo_guide', x: 97, y: 240, w: 142, h: 64, stage: 1, track: ['prod', 'exp'], title: 'kalodata_win_guide', sub: 'Chấm điểm 100đ', path: 'lam-video-tiktok/docs/kalodata_win_guide.md', desc: 'Tiêu chí lọc vòng 1 và chấm điểm sản phẩm Gia dụng & Túi xách dễ làm video AI.', badge: 'Doc · lam-video-tiktok' },
+      { id: 'hinh_goc', x: 97, y: 370, w: 142, h: 64, stage: 1, track: ['prod', 'exp'], title: 'hinh goc + test_input', sub: 'Ảnh SP & Người mẫu', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\hinh goc\\', desc: 'Chứa ảnh chụp SP sạch & ảnh người mẫu (Bé Nhỏ, Bé Na, Cô Tiên, Mẫn Nhi).', badge: 'Tài nguyên cục bộ' },
+      { id: 'gemini_rule', x: 97, y: 560, w: 142, h: 72, stage: 6, track: ['prod', 'exp'], title: 'GEMINI.md (Rule)', sub: 'Chuẩn README GitHub', path: 'C:\\Users\\Admin\\.gemini\\config\\GEMINI.md', desc: 'Global Rule bắt buộc cập nhật README.md kèm bảng danh sách skill nhỏ trước khi git push.', badge: 'Global Rule' },
+
+      { id: 'channels_cfg', x: 285, y: 115, w: 154, h: 60, stage: 2, track: ['prod', 'exp'], title: 'channels.json', sub: 'Gia dụng & Túi xách', path: 'lam-video-tiktok/config/channels.json', desc: 'Cấu hình đường dẫn Excel, BaseDir, URL Flow Tools và tông giọng 2 ngành.', badge: 'Config' },
+      { id: 'flow_v1', x: 285, y: 220, w: 154, h: 60, stage: 2, track: ['prod'], title: 'khunghinhchuan', sub: 'Bản gốc (Giữ nguyên)', path: 'flow.google.com/.../tool/46813d48-f900-427f-9d90-e584ef178737', desc: 'Tool Flow gốc tạo 3 Solo + 3 Người. Được giữ nguyên 100% làm backup.', badge: 'Production / Backup' },
+      { id: 'flow_v2', x: 285, y: 315, w: 154, h: 64, stage: 2, track: ['prod'], title: 'khunghinhchuan V2', sub: 'Auto-fill + 3 Solo + 6/10', path: 'flow.google.com/.../tool/117374a6-f86a-4eca-b7ad-35dbc5937409', desc: 'Thêm chọn ngành Gia dụng/Túi xách, nút AI Tự điền từ ảnh SP, xuất chuẩn 3 Solo + 6/10 Người.', badge: 'Production / Backup' },
+      { id: 'flow_win', x: 285, y: 425, w: 154, h: 68, stage: 2, track: ['exp'], title: 'khunghinh_win_pro', sub: 'Tổng kho · POV · Lifestyle', path: 'flow.google.com/.../tool/e078d649-8011-4e13-8d06-0d6850c62c2d', desc: 'Nhân bản theo mẫu thắng lớn Kalodata: warehouse_crowd, pov_action (chỉ SP), lifestyle_action, product_solo.', badge: 'Thử nghiệm (/plan)' },
+      { id: 'raw_dl', x: 285, y: 545, w: 154, h: 60, stage: 2, track: ['prod', 'exp'], title: 'Downloads\\tải xuống', sub: 'Ảnh 768x1376 từ Flow', path: 'C:\\Users\\Admin\\Downloads\\tải xuống', desc: 'Ảnh tải về từ Google Flow (có logo ngôi sao AI ở ~9–11% đáy).', badge: 'Đầu ra Flow' },
+
+      { id: 'smart_crop', x: 482, y: 230, w: 162, h: 78, stage: 3, track: ['prod', 'exp'], title: 'smart_crop_and_review', sub: 'Cắt 14% đáy · Zoom 9:16', path: 'lam-video-tiktok/scripts/smart_crop_and_review.py', desc: 'Tự cắt sạch 14% đáy bỏ logo AI, saliency crop 1080x1920, mở Bảng Duyệt 2-trong-1 (http://127.0.0.1:8765/).', badge: 'Script Python' },
+      { id: 'review_ui', x: 482, y: 365, w: 162, h: 76, stage: 3, track: ['prod', 'exp'], title: 'Bảng Duyệt 1 Trang', sub: 'Tab Ảnh + Tab Thoại', path: 'http://127.0.0.1:8765/', desc: 'Chỉnh cắt đáy/zoom từng ảnh, đọc sửa 10 câu thoại + cảnh quay, bấm Chốt Duyệt.', badge: 'Human-in-the-loop' },
+      { id: 'giai_nen', x: 482, y: 515, w: 162, h: 68, stage: 3, track: ['prod', 'exp'], title: 'giai nen\\<NN>\\', sub: '1..3.png + Girl_01..10', path: 'BaseDir\\giai nen\\<NN>\\', desc: 'Bộ ảnh sạch chuẩn tên cho Bot Tele: 3 ảnh nguyên liệu cố định + ảnh Last Frame.', badge: 'Đầu ra ảnh sạch' },
+
+      { id: 'std_v2', x: 693, y: 125, w: 178, h: 62, stage: 4, track: ['prod'], title: 'script_v2_standard', sub: '60–68 từ · 9 Hook', path: 'lam-video-tiktok/docs/script_v2_standard.md', desc: 'Chuẩn thoại 15s V2-OK (nối tiếp instruction cũ 15s.txt, bỏ từ nhạy cảm TikTok).', badge: 'Chuẩn ổn định' },
+      { id: 'std_v3', x: 693, y: 215, w: 178, h: 62, stage: 4, track: ['exp'], title: 'script_v3_win_standard', sub: 'Hook Kalodata · Neo giá sớm', path: 'lam-video-tiktok/docs/script_v3_win_standard.md', desc: 'Chuẩn thoại V3-Win học từ @shophuongbong97, @dungmet5, @xinhreviewthat.', badge: 'Thử nghiệm (/plan)' },
+      { id: 'excel_writer', x: 693, y: 325, w: 178, h: 70, stage: 4, track: ['prod', 'exp'], title: 'excel_v2ok_writer.py', sub: 'QA + COM / openpyxl', path: 'lam-video-tiktok/scripts/excel_v2ok_writer.py', desc: 'Kiểm đếm số từ/ký tự số, gộp 【CẢNH QUAY】+【LỜI THOẠI】 vào cột Q/R/S qua EXCEL7 COM.', badge: 'Script Python' },
+      { id: 'excel_v2ok', x: 693, y: 455, w: 178, h: 66, stage: 4, track: ['prod'], title: 'Excel Sheet: V2-OK', sub: 'LUỒNG CŨ ỔN ĐỊNH', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [V2-OK]', desc: 'Sheet đang chạy sản xuất ổn định cho @GrokKian_bot (giữ nguyên 100%).', badge: 'Production' },
+      { id: 'excel_v3win', x: 693, y: 555, w: 178, h: 66, stage: 4, track: ['exp'], title: 'Excel Sheet: V3-Win', sub: 'LUỒNG TEST A/B (/plan)', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [V3-Win]', desc: 'Sheet tách riêng để nghiên cứu & test A/B prompt Grok trước khi áp dụng rộng.', badge: 'Thử nghiệm (/plan)' },
+
+      { id: 'ps_export', x: 959, y: 120, w: 230, h: 64, stage: 5, track: ['prod', 'exp'], title: 'export_excel_jobs.ps1', sub: 'Đọc EXCEL7 -> jobs.json', path: 'video-bot-tele/scripts/export_excel_jobs.ps1', desc: 'Copy cột Q.. sang B4:B13, tính C4:C13, gán cặp (max_pair+1) không đè file cũ.', badge: 'Skill: video-bot-tele' },
+      { id: 'bot_app', x: 959, y: 225, w: 230, h: 80, stage: 5, track: ['prod', 'graphify'], title: 'video-bot-tele-app (Graphify)', sub: '395 nodes · 1,147 edges', path: 'github.com/Biennguyen123/video-bot-tele-app', desc: 'Đã index trên Graphify: app/bot_driver.py (_safe_click), app/excel_bridge.py (write_folder_scripts), app/telegram_client.py, app/claude_script_runner.py, cli.py.', badge: 'Graphify Indexed ✓' },
+      { id: 'tele_grok', x: 959, y: 350, w: 230, h: 72, stage: 5, track: ['prod', 'exp'], title: 'Telegram MCP -> @GrokKian_bot', sub: 'Biennv (+84868689179)', path: 'chat_id: 8931917303 | @GrokKian_bot', desc: 'Gửi album 4 ảnh + script, chọn 9:16 + 15s, chờ render và tải X-1.mp4 / X-2.mp4.', badge: 'MCP Active ✓' },
+      { id: 'report_py', x: 959, y: 465, w: 230, h: 62, stage: 5, track: ['prod', 'exp'], title: 'build_report.py', sub: 'Kiểm cặp X-1 & X-2', path: 'video-bot-tele/scripts/build_report.py', desc: 'Kiểm tra dung lượng mp4, cảnh báo cặp thiếu để tránh ghép lệch thoại.', badge: 'Skill: video-bot-tele' },
+      { id: 'auto_merge', x: 959, y: 575, w: 230, h: 76, stage: 5, track: ['prod', 'exp'], title: 'auto_merge_pairs.py -> THANH_PHAM', sub: 'FFmpeg ghép ~30s (+ --add-badge)', path: 'lam-video-tiktok/scripts/auto_merge_pairs.py', desc: 'Ghép cặp đủ X-1 + X-2 (bỏ qua cặp thiếu), xuất vào video\\THANH_PHAM\\.', badge: 'Đầu ra TikTok' }
+    ];
+
+    const EDGES = [
+      ['kalo_guide', 'kalo_web', 'bộ lọc 100đ'],
+      ['kalo_web', 'hinh_goc', 'ảnh SP + thông số'],
+      ['hinh_goc', 'flow_v2', 'sản xuất ổn định'],
+      ['hinh_goc', 'flow_win', 'ảnh SP + mẫu'],
+      ['channels_cfg', 'flow_v2', 'preset ngành'],
+      ['channels_cfg', 'flow_win', 'preset ngành'],
+      ['flow_v1', 'flow_v2', 'nhân bản'],
+      ['flow_v2', 'flow_win', 'nhân bản V3'],
+      ['flow_v2', 'raw_dl', 'tải ảnh'],
+      ['flow_win', 'raw_dl', 'tải ảnh'],
+      ['raw_dl', 'smart_crop', 'cắt 14% đáy'],
+      ['smart_crop', 'review_ui', 'mở web duyệt'],
+      ['review_ui', 'giai_nen', '1..3 + Girl_01..'],
+      ['std_v2', 'excel_writer', 'chuẩn V2-OK'],
+      ['std_v3', 'excel_writer', 'chuẩn V3-Win'],
+      ['review_ui', 'excel_writer', 'thoại & cảnh đã sửa'],
+      ['excel_writer', 'excel_v2ok', 'ghi cột Q.. (ổn định)'],
+      ['excel_writer', 'excel_v3win', 'ghi cột Q.. (test A/B)'],
+      ['giai_nen', 'ps_export', '4 ảnh/job'],
+      ['excel_v2ok', 'ps_export', 'prompt V2-OK'],
+      ['excel_v3win', 'ps_export', 'prompt V3-Win'],
+      ['excel_v2ok', 'bot_app', 'excel_bridge.py'],
+      ['ps_export', 'tele_grok', 'jobs.json'],
+      ['bot_app', 'tele_grok', 'bot_driver.py'],
+      ['tele_grok', 'report_py', 'X-1 & X-2.mp4'],
+      ['report_py', 'auto_merge', 'cặp hợp lệ'],
+      ['gemini_rule', 'smart_crop', 'sync README GitHub']
+    ];
+
+    const STAGE_COLORS = { 1: 'var(--c1)', 2: 'var(--c2)', 3: 'var(--c3)', 4: 'var(--c4)', 5: 'var(--c5)', 6: 'var(--c6)' };
+    const nodeMap = Object.fromEntries(NODES.map(n => [n.id, n]));
+    let currentFilter = 'all';
+    let selectedId = 'bot_app';
+
+    function nodeMatchesFilter(n) { return currentFilter === 'all' || n.track.includes(currentFilter); }
+
+    function render() {
+      const edgesLayer = document.getElementById('edgesLayer');
+      const nodesLayer = document.getElementById('nodesLayer');
+      edgesLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+      const related = new Set();
+      if (selectedId) {
+        related.add(selectedId);
+        EDGES.forEach(([a, b]) => { if (a === selectedId) related.add(b); if (b === selectedId) related.add(a); });
+      }
+      EDGES.forEach(([fromId, toId, label]) => {
+        const a = nodeMap[fromId], b = nodeMap[toId];
+        if (!a || !b) return;
+        const visible = nodeMatchesFilter(a) && nodeMatchesFilter(b);
+        const isHot = selectedId && (fromId === selectedId || toId === selectedId);
+        const x1 = a.x + (b.x > a.x ? a.w / 2 : (b.x < a.x ? -a.w / 2 : 0));
+        const y1 = a.y + (b.x === a.x ? (b.y > a.y ? a.h / 2 : -a.h / 2) : 0);
+        const x2 = b.x + (b.x > a.x ? -b.w / 2 : (b.x < a.x ? a.w / 2 : 0));
+        const y2 = b.y + (b.x === a.x ? (b.y > a.y ? -b.h / 2 : b.h / 2) : 0);
+        const mx = (x1 + x2) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', a.x === b.x ? `M ${x1} ${y1} L ${x2} ${y2}` : `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('class', 'edge-line');
+        path.setAttribute('stroke', isHot ? '#3b82f6' : '#2a3142');
+        path.setAttribute('stroke-width', isHot ? '2.4' : '1.4');
+        path.setAttribute('opacity', !visible ? '0.08' : (selectedId && !isHot ? '0.25' : '0.9'));
+        path.setAttribute('marker-end', isHot ? 'url(#arrow-active)' : 'url(#arrow)');
+        edgesLayer.appendChild(path);
+        if (isHot && label) {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', (x1 + x2) / 2);
+          txt.setAttribute('y', (y1 + y2) / 2 - 5);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '12');
+          txt.setAttribute('font-weight', '600');
+          txt.setAttribute('fill', '#60a5fa');
+          txt.textContent = label;
+          edgesLayer.appendChild(txt);
+        }
+      });
+
+      NODES.forEach(n => {
+        const visible = nodeMatchesFilter(n);
+        const isSel = n.id === selectedId;
+        const isRel = related.has(n.id);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group');
+        g.setAttribute('opacity', !visible ? '0.15' : (selectedId && !isRel ? '0.45' : '1'));
+        g.addEventListener('click', () => { selectedId = n.id; render(); updateInspector(); });
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', n.x - n.w / 2);
+        rect.setAttribute('y', n.y - n.h / 2);
+        rect.setAttribute('width', n.w);
+        rect.setAttribute('height', n.h);
+        rect.setAttribute('rx', '10');
+        rect.setAttribute('fill', '#0f1117');
+        rect.setAttribute('stroke', isSel ? '#3b82f6' : STAGE_COLORS[n.stage]);
+        rect.setAttribute('stroke-width', isSel ? '2.8' : '1.8');
+        g.appendChild(rect);
+
+        const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bar.setAttribute('x', n.x - n.w / 2);
+        bar.setAttribute('y', n.y - n.h / 2);
+        bar.setAttribute('width', '6');
+        bar.setAttribute('height', n.h);
+        bar.setAttribute('rx', '3');
+        bar.setAttribute('fill', STAGE_COLORS[n.stage]);
+        g.appendChild(bar);
+
+        const t1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t1.setAttribute('x', n.x + 2);
+        t1.setAttribute('y', n.y - 4);
+        t1.setAttribute('text-anchor', 'middle');
+        t1.setAttribute('font-size', '12.5');
+        t1.setAttribute('font-weight', '700');
+        t1.setAttribute('fill', '#f1f5f9');
+        t1.textContent = n.title;
+        g.appendChild(t1);
+
+        const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t2.setAttribute('x', n.x + 2);
+        t2.setAttribute('y', n.y + 15);
+        t2.setAttribute('text-anchor', 'middle');
+        t2.setAttribute('font-size', '12');
+        t2.setAttribute('fill', '#94a3b8');
+        t2.textContent = n.sub;
+        g.appendChild(t2);
+
+        nodesLayer.appendChild(g);
+      });
+    }
+
+    function updateInspector() {
+      const n = nodeMap[selectedId];
+      if (!n) return;
+      document.getElementById('inspTitle').textContent = n.title;
+      document.getElementById('inspBadge').textContent = n.badge;
+      document.getElementById('inspDesc').textContent = n.desc;
+      document.getElementById('inspPath').textContent = n.path;
+      const ins = EDGES.filter(([, to]) => to === n.id).map(([from, , lbl]) => `${nodeMap[from].title} (${lbl})`);
+      const outs = EDGES.filter(([from]) => from === n.id).map(([, to, lbl]) => `${nodeMap[to].title} (${lbl})`);
+      document.getElementById('inspIn').innerHTML = ins.length ? ins.map(x => `<li>${x}</li>`).join('') : '<li>Đầu vào khởi tạo trực tiếp</li>';
+      document.getElementById('inspOut').innerHTML = outs.length ? outs.map(x => `<li>${x}</li>`).join('') : '<li>Đầu ra cuối cùng</li>';
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'prod', 'exp', 'graphify'].forEach(k => {
+        document.getElementById('btn-' + k).className = k === f ? 'btn active' : 'btn';
+      });
+      render();
+    }
+
+    render();
+    updateInspector();
+  </script>
+</body>
+</html>

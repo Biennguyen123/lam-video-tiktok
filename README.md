@@ -5,6 +5,16 @@ Bộ skill & công cụ tự động hóa quy trình làm video review TikTok Af
 - **Tầng 2 (Excel Bot Tele):** Sheet mới **`V3-Win`** trong `FORM LAM video 15s.xlsx` dùng nhịp cắt 3 cảnh mượt trong 15s (giữ nguyên sheet `V2-OK` cũ để đối chứng).
 - **Tầng 3 (Lời thoại & Hậu kỳ):** Chuẩn kịch bản **`V3-Win`** (mở bằng lợi ích/tổng kho/biến hóa, neo giá sớm ở giữa Phần 1, tình huống dùng thật ở Phần 2) + tùy chọn gắn nhãn `"Giá có thể thay đổi khi hết khuyến mãi"` khi ghép cặp.
 
+> Xem nhanh toàn bộ sơ đồ kết nối Graphify & luồng dữ liệu tại: [Sơ đồ Kết nối Tổng thể (Mermaid trên GitHub)](./docs/so_do_ket_noi_he_thong.md) hoặc mở bản tương tác offline [so_do_ket_noi.html](./docs/so_do_ket_noi.html).
+
+```mermaid
+flowchart LR
+    K["1. Kalodata & Ảnh SP"] --> F["2. Google Flow (V2 ổn định / Win Pro thử nghiệm)"]
+    F --> C["3. Smart-Crop 14% & Bảng Duyệt 127.0.0.1:8765"]
+    C --> E["4. Excel (V2-OK ổn định / V3-Win test A/B)"]
+    E --> B["5. Bot Tele (@GrokKian_bot) + auto_merge_pairs.py"]
+```
+
 ---
 
 ## Danh sách các Skill nhỏ (Module chức năng) bên trong
@@ -18,6 +28,7 @@ Bạn có thể gọi **từng skill nhỏ riêng lẻ** hoặc yêu cầu chạ
 | **3** | **Smart-Crop & Bảng Duyệt Ảnh + Kịch Bản** | Tự cắt sạch 14% đáy bỏ logo AI, zoom nổi bật `9:16` (`1080x1920`), mở **1 trang duyệt duy nhất** để bạn tự chỉnh lại cắt đáy/zoom từng ảnh, đọc & sửa trực tiếp 10 câu thoại cho "đã tai", rồi bấm 1 nút xuất vào `giai nen/<NN>/` + ghi Excel. | [scripts/smart_crop_and_review.py](./scripts/smart_crop_and_review.py) | *"Smart-crop thư mục ảnh vừa tải từ Flow và mở bảng duyệt ảnh + kịch bản cho folder 22"* |
 | **4** | **Viết kịch bản & Cảnh quay `V3-Win`** | Tạo 5 cặp = 10 câu thoại `60–68` từ + 10 dòng **Đạo diễn cảnh biến hóa** khớp từng tấm Ảnh 4, gộp gọn chung vào **cột riêng của từng sản phẩm (`Q`, `R`, `S`...)** trên sheet **`V3-Win`** (làm sẵn nhiều sản phẩm trước, chạy Bot Tele sau không bao giờ bị đè cảnh của nhau). | [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md)<br>[docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Viết 5 cặp kịch bản + cảnh quay V3-Win cho sản phẩm folder 22 và điền vào Excel"* |
 | **5** | **Chạy Bot Tele & Ghép cặp thành phẩm** | Phối hợp với skill [video-bot-tele](https://github.com/Biennguyen123/video-bot-tele) gửi album 4 ảnh + script từ `V3-Win` lên `@GrokKian_bot`, tải `X-1.mp4` / `X-2.mp4`, bỏ qua cặp thiếu và tự ghép thành video ~30s hoàn chỉnh vào `video/THANH_PHAM/` (tùy chọn gắn nhãn giá `--add-badge`). | [scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Chạy Bot Tele sheet V3-Win folder 11 xong ghép cặp video thành phẩm luôn"* |
+| **6** | **Sơ đồ Kết nối Hệ thống & Graphify** | Tài liệu tổng hợp 3 sơ đồ Mermaid (5 chặng, kết nối giữa các repo & Graphify `video-bot-tele-app`, luồng dữ liệu 1 sản phẩm) kèm trang HTML tương tác offline để tra cứu nhanh bất cứ lúc nào. | [docs/so_do_ket_noi_he_thong.md](./docs/so_do_ket_noi_he_thong.md)<br>[docs/so_do_ket_noi.html](./docs/so_do_ket_noi.html) | *"Vẽ lại sơ đồ kết nối của quy trình TikTok Affiliate"* |
 
 ---
 
