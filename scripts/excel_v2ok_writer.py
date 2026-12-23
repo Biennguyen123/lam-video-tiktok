@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Validate 10-line V2/V3 TikTok scripts (5 pairs x 2 parts) + optional 10 dynamic scene prompts (Col D),
-and write them into the next available column (or matching folder column) in sheet V3-Win / V2-OK.
+Validate 10-line V2/V3 TikTok scripts (5 pairs x 2 parts) + optional per-clip scene prompts,
+pack them cleanly into each product's own column (Q, R, S...) in sheet V3-Win / V2-OK so multiple
+products can be prepared ahead of time without overwriting a shared scene column.
 Supports both live open Excel (via EXCEL7 COM on OneDrive) and closed workbook (via openpyxl).
 """
 
@@ -29,16 +30,18 @@ BANNED_PHRASES = (
 
 
 def qa_check_lines(lines: list[str]) -> list[str]:
-    """Return list of QA warnings for dialogue lines."""
+    """Return list of QA warnings for spoken dialogue lines (ignoring 【CẢNH QUAY】 prefix if present)."""
     warnings: list[str] = []
     if len(lines) != 10:
         warnings.append(f"Can dung 10 cau thoai (5 cap), hien co {len(lines)} cau.")
 
-    for idx, line in enumerate(lines):
+    for idx, raw_line in enumerate(lines):
         pair = (idx // 2) + 1
         part = (idx % 2) + 1
         label = f"{pair}-{part}"
-        text = line.strip()
+        text = raw_line.strip()
+        if "【ĐỌC NGUYÊN VĂN LỜI THOẠI】" in text:
+            text = text.split("【ĐỌC NGUYÊN VĂN LỜI THOẠI】", 1)[1].strip()
         words = text.split()
         if not (55 <= len(words) <= 72):
             warnings.append(f"Dong {label}: {len(words)} tu (khuyen nghi 60-68 tu, gioi han 55-72).")
@@ -51,6 +54,19 @@ def qa_check_lines(lines: list[str]) -> list[str]:
             if bad in low:
                 warnings.append(f"Dong {label}: Chua cum tu nhay cam '{bad}'.")
     return warnings
+
+
+def build_packed_lines(lines: list[str], scene_prompts: list[str]) -> list[str]:
+    """Combine each clip's scene direction and spoken dialogue into a self-contained cell value."""
+    packed: list[str] = []
+    for i, line in enumerate(lines):
+        clean_line = line.strip()
+        scene = scene_prompts[i].strip() if i < len(scene_prompts) else ""
+        if scene:
+            packed.append(f"【CẢNH QUAY】 {scene} 【ĐỌC NGUYÊN VĂN LỜI THOẠI】 {clean_line}")
+        else:
+            packed.append(clean_line)
+    return packed
 
 
 def _is_excel_open(excel_path: Path) -> bool:
@@ -70,8 +86,7 @@ def _write_via_excel_com(
     sheet_name: str,
     folder_num: str,
     product_name: str,
-    lines: list[str],
-    scene_prompts: list[str],
+    packed_lines: list[str],
     sync_active: bool,
 ) -> dict[str, Any]:
     """Write directly into the live Excel window using EXCEL7 AccessibleObjectFromWindow."""
@@ -80,8 +95,7 @@ def _write_via_excel_com(
         "sheet_name": sheet_name,
         "folder_num": folder_num,
         "product_name": product_name,
-        "lines": lines,
-        "scene_prompts": scene_prompts,
+        "lines": packed_lines,
         "sync_active": sync_active,
     }
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tf:
@@ -153,13 +167,6 @@ for ($i = 0; $i -lt $data.lines.Count; $i++) {
         $ws.Cells.Item(4 + $i, 2).Value2 = [string]$data.lines[$i]
     }
 }
-if ($data.scene_prompts -and $data.scene_prompts.Count -eq $data.lines.Count) {
-    for ($i = 0; $i -lt $data.scene_prompts.Count; $i++) {
-        if ($data.scene_prompts[$i] -and ([string]$data.scene_prompts[$i]).Trim().Length -gt 0) {
-            $ws.Cells.Item(4 + $i, 4).Value2 = [string]$data.scene_prompts[$i]
-        }
-    }
-}
 $xl.Calculate()
 Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt sheet=$($data.sheet_name)"
 '''
@@ -185,8 +192,7 @@ def _write_via_openpyxl(
     sheet_name: str,
     folder_num: str,
     product_name: str,
-    lines: list[str],
-    scene_prompts: list[str],
+    packed_lines: list[str],
     sync_active: bool,
 ) -> dict[str, Any]:
     wb = openpyxl.load_workbook(excel_path)
@@ -212,15 +218,10 @@ def _write_via_openpyxl(
 
     ws.cell(2, target_col, int(folder_int) if folder_int.isdigit() else folder_int)
     ws.cell(3, target_col, product_name)
-    for i, text in enumerate(lines):
+    for i, text in enumerate(packed_lines):
         ws.cell(4 + i, target_col, text)
         if sync_active:
             ws.cell(4 + i, 2, text)
-
-    if len(scene_prompts) == len(lines):
-        for i, sp in enumerate(scene_prompts):
-            if str(sp).strip():
-                ws.cell(4 + i, 4, str(sp).strip())
 
     wb.save(excel_path)
     col_letter = openpyxl.utils.get_column_letter(target_col)
@@ -228,11 +229,11 @@ def _write_via_openpyxl(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="QA-check and write 10-line scripts + Col D scenes into V3-Win / V2-OK.")
+    parser = argparse.ArgumentParser(description="QA-check and pack scenes + dialogue into product column in V3-Win / V2-OK.")
     parser.add_argument("--script-json", required=True, help="JSON file with folder_number, product_name, lines[10], optional scene_prompts[10].")
     parser.add_argument("--excel", default=r"D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx", help="Excel workbook path.")
     parser.add_argument("--sheet", default="V3-Win", help="Target worksheet name (default: V3-Win; legacy: V2-OK).")
-    parser.add_argument("--no-sync-active", action="store_true", help="Do not sync lines into Col B (active preview column).")
+    parser.add_argument("--no-sync-active", action="store_true", help="Do not sync into Col B (active preview column).")
     parser.add_argument("--dry-run", action="store_true", help="Only run QA check without modifying Excel.")
     args = parser.parse_args()
 
@@ -243,6 +244,7 @@ def main() -> None:
     scene_prompts = [str(x).strip() for x in payload.get("scene_prompts", [])]
 
     warnings = qa_check_lines(lines)
+    packed_lines = build_packed_lines(lines, scene_prompts)
     print(f"QA_CHECK: folder={folder_num} | product={product_name} | lines={len(lines)} | scenes={len(scene_prompts)} | warnings={len(warnings)}")
     for w in warnings:
         print(f"  [WARN] {w}")
@@ -253,9 +255,9 @@ def main() -> None:
     excel_path = Path(args.excel)
     sync_active = not args.no_sync_active
     if _is_excel_open(excel_path):
-        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, lines, scene_prompts, sync_active)
+        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active)
     else:
-        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, lines, scene_prompts, sync_active)
+        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active)
     print("RESULT:", json.dumps(info, ensure_ascii=False))
 
 

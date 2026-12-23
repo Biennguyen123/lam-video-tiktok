@@ -361,7 +361,7 @@ def build_picker_html(
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <span>Tên sản phẩm trên Excel:</span>
         <input id="productNameInput" type="text" style="width:320px" placeholder="Ví dụ: Túi đeo chéo vải canvas cỡ lớn vừa A4" />
-        <button class="btn-sec" onclick="autoSuggestScenesFromImages()">Tự gợi ý Cảnh (Col D) theo Ảnh đã chọn</button>
+        <button class="btn-sec" onclick="autoSuggestScenesFromImages()">Tự gợi ý Cảnh theo Ảnh đã chọn</button>
         <span class="sub">Excel: {safe_excel}</span>
       </div>
       <span id="scriptSummary" class="sub"></span>
@@ -517,7 +517,7 @@ function renderScripts() {{
         <div class="clip-row">
           ${{img1 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img1)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i1 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
           <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-            <div class="sub">Đạo diễn cảnh (Col D — khớp ${{img1 ? 'Girl_' + String((i1 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP • khớp ${{img1 ? 'Girl_' + String((i1 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
             <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i1}}]=this.value">${{s1}}</textarea>
             <div class="sub">Lời thoại (Col B):</div>
             <textarea oninput="onEditLine(${{i1}}, this.value)">${{t1}}</textarea>
@@ -532,7 +532,7 @@ function renderScripts() {{
         <div class="clip-row">
           ${{img2 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img2)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i2 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
           <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-            <div class="sub">Đạo diễn cảnh (Col D — khớp ${{img2 ? 'Girl_' + String((i2 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP • khớp ${{img2 ? 'Girl_' + String((i2 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
             <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i2}}]=this.value">${{s2}}</textarea>
             <div class="sub">Lời thoại (Col B):</div>
             <textarea oninput="onEditLine(${{i2}}, this.value)">${{t2}}</textarea>

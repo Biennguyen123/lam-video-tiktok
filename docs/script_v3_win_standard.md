@@ -12,10 +12,11 @@ Bóc tách trực tiếp từ các video AI doanh thu cao gần đây trên Kalo
    - **Túi xách:** ưu tiên `"các bác ơi"`, `"các chị em mình"`.
    - **Gia dụng:** ưu tiên `"anh chị ơi"`, `"các mẹ"`, hoặc mở trực tiếp bằng câu cảm xúc/hiện trạng.
 
-- **Độ dài & Khớp Ảnh 4 (`Col D` — Đạo diễn cảnh biến hóa):**
-  - Trong sheet **`V3-Win`**, `$F$2` và `$E$2` chỉ giữ phần **Quy tắc lõi siêu gọn (~55 từ)** (9:16 dọc, sạch chữ/watermark, 1 giọng nữ Việt 25–30t tự nhiên, khóa sản phẩm Ảnh 1–3).
-  - Cột **`D4:D13`** chứa **Đạo diễn cảnh biến hóa riêng cho từng clip `1-1`..`5-2`**, khớp chính xác với loại **Ảnh 4** đi kèm (`Tổng kho`, `POV mở túi/test`, `Đeo ngoài phố/After`) — tránh xung đột giữa chữ prompt và ảnh.
-  - Công thức cột `C`: `=$F$2&" 【CẢNH QUAY】 "&D4&" 【ĐỌC NGUYÊN VĂN LỜI THOẠI】 "&B4` (và `$E$2` cho Phần 2).
+- **Gộp gọn Đạo diễn cảnh + Lời thoại vào ngay cột riêng của từng sản phẩm (`Q`, `R`, `S`...):**
+  - Trong sheet **`V3-Win`**, `$F$2` (Phần 1) và `$E$2` (Phần 2) chỉ giữ phần **Quy tắc lõi siêu gọn (~50 từ)** (9:16 dọc, sạch chữ/watermark, giọng nữ Việt 25–30t tự nhiên, khóa sản phẩm Ảnh 1–3, kết thúc tại Ảnh 4).
+  - Mỗi ô trong cột sản phẩm (`Q4:Q13`, `R4:R13`...) tự chứa trọn vẹn cả **Đạo diễn cảnh riêng (khớp Ảnh 4)** lẫn **Lời thoại**:
+    `【CẢNH QUAY】 <cảnh biến hóa của clip đó> 【ĐỌC NGUYÊN VĂN LỜI THOẠI】 <lời thoại 60–68 từ>`
+  - Nhờ đó bạn có thể chuẩn bị sẵn **10–20 sản phẩm liên tiếp** (mỗi sản phẩm 1 cột `Q, R, S...`) mà không bao giờ bị ghi đè cảnh quay của nhau; khi nào rảnh chạy Bot Tele cho folder nào thì `export_excel_jobs.ps1` tự copy đúng cột đó vào `B4:B13` và công thức `C4:C13` (`=$F$2&": "&B4` / `=$E$2&": "&B5`) tự ghép hoàn chỉnh ngay lập tức!
 
 ## 2. Quy tắc kỹ thuật (Giữ chuẩn để `@GrokKian_bot` đọc mượt)
 - **Số lượng:** Đúng **5 cặp** = **10 đoạn thoại** (`1-1`, `1-2`, ..., `5-1`, `5-2`).
