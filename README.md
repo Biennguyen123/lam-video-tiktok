@@ -1,18 +1,18 @@
-# Làm Video TikTok Affiliate 5 Chặng (`lam-video-tiktok` — Bản Kalodata Win V3)
+# Làm Video TikTok Affiliate 5 Chặng (`lam-video-tiktok` — Hỗ trợ `V2-OK` Ổn Định & `Storyboard-Auto`)
 
-Bộ skill & công cụ tự động hóa quy trình làm video review TikTok Affiliate (chủ yếu cho 2 ngành **Gia dụng đời sống** và **Túi xách / Thời trang**) theo mô hình **Human-in-the-loop**, đã nâng cấp đồng bộ 3 tầng theo cấu trúc các video AI doanh thu cao thực tế trên Kalodata:
-- **Tầng 1 (Google Flow):** Tool **`khunghinh_win_pro`** tạo 4 nhóm khung hình ăn khách (`Tổng kho đông khách`, `POV đôi tay test công năng / mở ngăn`, `Đeo hoặc thành quả thực tế`, `3 ảnh solo nguyên liệu`).
-- **Tầng 2 (Excel Bot Tele):** Sheet mới **`V3-Win`** trong `FORM LAM video 15s.xlsx` dùng nhịp cắt 3 cảnh mượt trong 15s (giữ nguyên sheet `V2-OK` cũ để đối chứng).
-- **Tầng 3 (Lời thoại & Hậu kỳ):** Chuẩn kịch bản **`V3-Win`** (mở bằng lợi ích/tổng kho/biến hóa, neo giá sớm ở giữa Phần 1, tình huống dùng thật ở Phần 2) + tùy chọn gắn nhãn `"Giá có thể thay đổi khi hết khuyến mãi"` khi ghép cặp.
+Bộ skill & công cụ tự động hóa quy trình làm video review TikTok Affiliate (chủ yếu cho 2 ngành **Gia dụng đời sống** và **Túi xách / Thời trang**) theo mô hình **Human-in-the-loop**, gồm **2 luồng tách bạch hoàn toàn**:
+- **Luồng Sản xuất Ổn định (`V2-OK`):** Giữ nguyên sheet `V2-OK`, `export_excel_jobs.ps1`, và 2 tool Flow `khunghinhchuan` / `khunghinhchuan V2`.
+- **Luồng Kiểm soát Tình tiết (`Storyboard-Auto`):** Dùng tool Flow mới **`khunghinh_storyboard_v4`** tự phân tích sản phẩm tạo **11 ảnh (`2 SOLO + 4 ACT công năng thật + 5 MOD`)** (đã bỏ lỗi dải sàn ghép ngang 20% ở đáy) -> Smart-crop & phân 3 nhóm -> Gemini API đọc chính ảnh `ACT`/`MOD` đã duyệt để ghép `clip_images[10]` + viết 10 kịch bản & 3 bước chuyển cảnh bám đích danh 4 ảnh -> Giữ nguyên 100% khung luật `$F$2`/`$E$2` của `V2-OK` -> Xuất job độc lập qua `storyboard_job_exporter.py`.
 
 > Xem nhanh toàn bộ sơ đồ kết nối Graphify & luồng dữ liệu tại: [Sơ đồ Kết nối Tổng thể (Mermaid trên GitHub)](./docs/so_do_ket_noi_he_thong.md) hoặc mở bản tương tác offline [so_do_ket_noi.html](./docs/so_do_ket_noi.html).
 
 ```mermaid
 flowchart LR
-    K["1. Kalodata & Ảnh SP"] --> F["2. Google Flow (V2 ổn định / Win Pro thử nghiệm)"]
-    F --> C["3. Smart-Crop 14% & Bảng Duyệt 127.0.0.1:8765"]
-    C --> E["4. Excel (V2-OK ổn định / V3-Win test A/B)"]
-    E --> B["5. Bot Tele (@GrokKian_bot) + auto_merge_pairs.py"]
+    K["1. Kalodata & Ảnh SP"] --> F["2. Google Flow (V2 ổn định / khunghinh_storyboard_v4)"]
+    F --> C["3. Smart-Crop 14% & Bảng Duyệt 3 Nhóm SOLO/ACT/MOD"]
+    C --> G["4a. Gemini Vision (0 tốn token Antigravity)"]
+    G --> E["4b. Excel (V2-OK ổn định / Storyboard-Auto)"]
+    E --> B["5. storyboard_job_exporter.py -> @GrokKian_bot -> auto_merge_pairs.py"]
 ```
 
 ---
@@ -24,12 +24,12 @@ Bạn có thể gọi **từng skill nhỏ riêng lẻ** hoặc yêu cầu chạ
 | STT | Tên skill nhỏ | Công dụng chính | Công cụ / File xử lý | Cách gọi nhanh bằng tiếng Việt |
 | :-: | :--- | :--- | :--- | :--- |
 | **1** | **Lọc sản phẩm & Video AI Win Kalodata** | Áp bộ lọc tối ưu cho tài khoản Kalodata Free 7 ngày (không tốn lượt xem thừa), chấm điểm 100đ (*Win + Dễ làm ảnh AI*), hoặc quét `Is AI video: Yes` để bóc tách cấu trúc đối thủ doanh thu cao. | [docs/kalodata_win_guide.md](./docs/kalodata_win_guide.md) | *"Tìm sản phẩm gia dụng win trên Kalodata cho tôi duyệt"* hoặc *"Xem video AI túi xách doanh thu cao trên Kalodata"* |
-| **2** | **Tạo ảnh AI Google Flow (`khunghinh_win_pro`)** | Vận hành Flow Tool **`khunghinh_win_pro`**: chọn ngành (`Gia dụng` / `Túi xách`), AI tự điền *Tên thương hiệu + Thông tin SP + Lệnh bối cảnh* từ ảnh SP, tạo chuẩn `3 Solo + 6 hoặc 10 Ảnh tương tác` theo 3 khung hình win (`warehouse_crowd`, `pov_action`, `lifestyle_action`). | Flow Tool [`khunghinh_win_pro`](https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d) | *"Mở Google Flow khunghinh_win_pro và tạo bộ 3 Solo + 10 ảnh tương tác"* |
-| **3** | **Smart-Crop & Bảng Duyệt Ảnh + Kịch Bản** | Tự cắt sạch 14% đáy bỏ logo AI, zoom nổi bật `9:16` (`1080x1920`), mở **1 trang duyệt duy nhất** để bạn tự chỉnh lại cắt đáy/zoom từng ảnh, đọc & sửa trực tiếp 10 câu thoại cho "đã tai", rồi bấm 1 nút xuất vào `giai nen/<NN>/` + ghi Excel. | [scripts/smart_crop_and_review.py](./scripts/smart_crop_and_review.py) | *"Smart-crop thư mục ảnh vừa tải từ Flow và mở bảng duyệt ảnh + kịch bản cho folder 22"* |
-| **4** | **Viết kịch bản & Cảnh quay `V3-Win`** | Tạo 5 cặp = 10 câu thoại `60–68` từ + 10 dòng **Đạo diễn cảnh biến hóa** khớp từng tấm Ảnh 4, gộp gọn chung vào **cột riêng của từng sản phẩm (`Q`, `R`, `S`...)** trên sheet **`V3-Win`** (làm sẵn nhiều sản phẩm trước, chạy Bot Tele sau không bao giờ bị đè cảnh của nhau). | [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md)<br>[docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Viết 5 cặp kịch bản + cảnh quay V3-Win cho sản phẩm folder 22 và điền vào Excel"* |
-| **5** | **Chạy Bot Tele & Ghép cặp thành phẩm** | Phối hợp với skill [video-bot-tele](https://github.com/Biennguyen123/video-bot-tele) gửi album 4 ảnh + script từ `V3-Win` lên `@GrokKian_bot`, tải `X-1.mp4` / `X-2.mp4`, bỏ qua cặp thiếu và tự ghép thành video ~30s hoàn chỉnh vào `video/THANH_PHAM/` (tùy chọn gắn nhãn giá `--add-badge`). | [scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Chạy Bot Tele sheet V3-Win folder 11 xong ghép cặp video thành phẩm luôn"* |
+| **2** | **Tạo ảnh AI Google Flow (`khunghinh_storyboard_v4` & `khunghinh_win_pro`)** | Vận hành Flow Tool **`khunghinh_storyboard_v4`** tự phân tích sản phẩm sinh **11 ảnh (`2 SOLO + 4 ACT công năng thật + 5 MOD`)** không có dải sàn 20% dưới đáy; giữ nguyên 2 bản `khunghinhchuan` & `khunghinhchuan V2` cho luồng ổn định. | Flow Tool [`khunghinh_storyboard_v4`](https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/97a1cd23-e414-4908-af48-a6ec797dbe6d)<br>[`khunghinh_win_pro`](https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d) | *"Mở Google Flow khunghinh_storyboard_v4 tạo bộ 2 SOLO + 4 ACT + 5 MOD"* |
+| **3** | **Smart-Crop & Bảng Duyệt 3 Nhóm (`SOLO / ACT / MOD`)** | Tự cắt sạch 14% đáy bỏ logo AI, phân 3 nhóm `SOLO / ACT / MOD` (vẫn tương thích `1..3 + Girl_xx` cho `V2-OK`), hiển thị 4 ảnh ghép cho từng clip bên cạnh Diễn biến 3 bước & Lời thoại để duyệt 1 trang. | [scripts/smart_crop_and_review.py](./scripts/smart_crop_and_review.py) | *"Smart-crop thư mục ảnh Flow và mở bảng duyệt Storyboard-Auto cho folder 22"* |
+| **4** | **Viết kịch bản & Ghi Excel (`V2-OK` & `Storyboard-Auto`)** | Kiểm đếm QA, clone nguyên vẹn luật `V2-OK` sang sheet **`Storyboard-Auto`** (giữ `Match-Cut`, giọng nói, vùng an toàn; ghi `clip_images` ở hàng 14) hoặc ghi `V2-OK`/`V3-Win` vào cột riêng (`Q..`) qua EXCEL7 COM. | [docs/script_storyboard_auto.md](./docs/script_storyboard_auto.md)<br>[docs/script_v2_standard.md](./docs/script_v2_standard.md)<br>[scripts/excel_v2ok_writer.py](./scripts/excel_v2ok_writer.py) | *"Ghi kịch bản Storyboard-Auto folder 22 vào Excel"* |
+| **5** | **Xuất Job Độc lập, Chạy Bot Tele & Ghép cặp** | Xuất job từ `Storyboard-Auto` qua `storyboard_job_exporter.py` (đúng 4 ảnh riêng từng clip, chống đè `max_pair + 1`, tách biệt `export_excel_jobs.ps1`), gửi `@GrokKian_bot` và ghép cặp thành phẩm vào `video/THANH_PHAM/`. | [scripts/storyboard_job_exporter.py](./scripts/storyboard_job_exporter.py)<br>[scripts/auto_merge_pairs.py](./scripts/auto_merge_pairs.py)<br>+ `video-bot-tele` | *"Xuất 1 cặp test A/B Storyboard-Auto folder 22 và chạy Bot Tele"* |
 | **6** | **Sơ đồ Kết nối Hệ thống & Graphify** | Tài liệu tổng hợp 3 sơ đồ Mermaid (5 chặng, kết nối giữa các repo & Graphify `video-bot-tele-app`, luồng dữ liệu 1 sản phẩm) kèm trang HTML tương tác offline để tra cứu nhanh bất cứ lúc nào. | [docs/so_do_ket_noi_he_thong.md](./docs/so_do_ket_noi_he_thong.md)<br>[docs/so_do_ket_noi.html](./docs/so_do_ket_noi.html) | *"Vẽ lại sơ đồ kết nối của quy trình TikTok Affiliate"* |
-| **7** | **Tạo Thoại Từ Ảnh Bằng Gemini (0 Tốn Token Antigravity)** | Chạy ẩn qua Gemini API (`gemini_script_gen.py`) đọc ảnh + viết 10 câu thoại tự nhiên (nhất quán xưng hô ngành, 5 cặp mốc giá khác nhau, cấm văn mẫu), tự kiểm tra QA rồi mở Bảng Duyệt (`--review`) để bạn đọc sửa trước khi ghi Excel `V2-OK`. | [scripts/gemini_script_gen.py](./scripts/gemini_script_gen.py)<br>[docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md)<br>Skill: `tao-thoai-gemini` | *"Tạo thoại bằng Gemini cho ảnh này và mở bảng duyệt `V2-OK`"* |
+| **7** | **Tạo Thoại & Ghép 4 Ảnh Bằng Gemini (0 Tốn Token Antigravity)** | Chạy ẩn qua Gemini API (`gemini_script_gen.py`) hỗ trợ cả **`V2-OK`** lẫn **`Storyboard-Auto`** (đọc tới 11 ảnh `SOLO`/`ACT`/`MOD` -> ghép `clip_images[10]` + viết 10 câu thoại khớp cảnh + 10 mô tả 3 bước `Ảnh 1-2 -> Ảnh 3 -> Ảnh 4`), tự sửa QA rồi mở Bảng Duyệt (`--review`). | [scripts/gemini_script_gen.py](./scripts/gemini_script_gen.py)<br>[docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md)<br>Skill: `tao-thoai-gemini` | *"Tạo kịch bản Storyboard-Auto bằng Gemini cho ảnh folder 22 và mở bảng duyệt"* |
 
 ---
 
@@ -78,13 +78,20 @@ python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2
   --sheet "V2-OK"
 ```
 
-### Chặng 5: Xuất job từ `V3-Win` & Ghép cặp thành phẩm (`X-1.mp4` + `X-2.mp4`)
+### Chặng 5: Xuất job & Ghép cặp thành phẩm (`X-1.mp4` + `X-2.mp4`)
 ```powershell
-# 1. Xuất danh sách job từ sheet V3-Win cho Bot Tele
+# 1a. Luồng Storyboard-Auto (độc lập, xuất đúng 4 ảnh [SOLO_01, SOLO_02, ACT_k, MOD_m] cho từng clip)
+python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\storyboard_job_exporter.py" `
+  --script-json ".\scripts_storyboard_22.json" `
+  --base-dir "D:\OneDrive\kenh tiktok\Tui xach\video\be nho\10-1216 - gia dung tui xach  -  chua dang" `
+  --folder "22" `
+  --max-pairs 1
+
+# 1b. Luồng V2-OK ổn định (dùng nguyên bản export_excel_jobs.ps1)
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\skills\video-bot-tele\scripts\export_excel_jobs.ps1" `
   -FolderNumber "11" `
   -ExcelPath "D:\OneDrive\kenh tiktok\Tui xach\FORM LAM video 15s.xlsx" `
-  -SheetName "V3-Win" `
+  -SheetName "V2-OK" `
   -BaseDir "D:\OneDrive\kenh tiktok\Men vigor\VIDEO\03-1218 - gia dung  -chua dang" `
   -OutJobsJson ".\folder11_jobs.json"
 

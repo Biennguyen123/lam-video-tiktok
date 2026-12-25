@@ -19,44 +19,49 @@ flowchart LR
         C1["config/channels.json"]
         F1["khunghinhchuan (Gốc)"]
         F2["khunghinhchuan V2 (Backup)"]
-        F3["khunghinh_win_pro (Thử nghiệm V3)"]
+        F3["khunghinh_win_pro (V3-Win)"]
+        F4["khunghinh_storyboard_v4 (Storyboard-Auto: 2 SOLO + 4 ACT + 5 MOD)"]
         DL["Downloads / tai xuong"]
         C1 --> F2
-        C1 --> F3
+        C1 --> F4
         K3 --> F2 --> DL
-        K3 --> F3 --> DL
-        F1 -.-> F2 -.-> F3
+        K3 --> F4 --> DL
+        F1 -.-> F2 -.-> F3 -.-> F4
     end
 
     subgraph S3["3. Cắt logo & Duyệt 1 trang"]
-        SC["scripts/smart_crop_and_review.py (14% đáy)"]
+        SC["scripts/smart_crop_and_review.py (14% đáy · 3 nhóm)"]
         UI["Bảng Duyệt 127.0.0.1:8765"]
-        GN["giai nen / NN (1..3.png + Girl_01..10)"]
+        GN["giai nen / NN (1..3+Girl_xx hoặc SOLO/ACT/MOD)"]
         DL --> SC --> UI --> GN
     end
 
     subgraph S4["4. Kịch bản & Excel"]
+        GM["scripts/gemini_script_gen.py (0 tốn token Antigravity)"]
         D2["docs/script_v2_standard.md"]
-        D3["docs/script_v3_win_standard.md"]
+        D4["docs/script_storyboard_auto.md"]
         EW["scripts/excel_v2ok_writer.py (QA + COM)"]
         X2["Excel Sheet: V2-OK (ỔN ĐỊNH)"]
-        X3["Excel Sheet: V3-Win (TEST A/B)"]
+        X4["Excel Sheet: Storyboard-Auto (TEST A/B 4 ảnh)"]
+        GN --> GM --> UI
         UI --> EW
         D2 --> EW --> X2
-        D3 --> EW --> X3
+        D4 --> EW --> X4
     end
 
     subgraph S5["5. Bot Tele & Ghép cặp"]
-        PS["video-bot-tele: export_excel_jobs.ps1"]
+        PS["video-bot-tele: export_excel_jobs.ps1 (V2-OK)"]
+        SJ["scripts/storyboard_job_exporter.py (Storyboard-Auto)"]
         BA["video-bot-tele-app (Graphify: 395 nodes)"]
         TG["Telegram MCP -> @GrokKian_bot"]
         RP["video-bot-tele: build_report.py"]
         MG["scripts/auto_merge_pairs.py -> THANH_PHAM"]
         GN --> PS
-        X2 --> PS
-        X3 -.-> PS
+        GN --> SJ
+        X2 --> PS --> TG
+        X4 --> SJ --> TG
         X2 --> BA --> TG
-        PS --> TG --> RP --> MG
+        TG --> RP --> MG
     end
 ```
 

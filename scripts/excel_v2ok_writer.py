@@ -81,6 +81,34 @@ def _is_excel_open(excel_path: Path) -> bool:
     return "OPEN" in res.stdout
 
 
+def build_storyboard_master_prompt(v2_text: str) -> str:
+    """Adapt V2-OK $F$2/$E$2 master prompt for Storyboard-Auto without dropping any quality/voice/Match-Cut rules."""
+    text = v2_text.replace(
+        "Dùng đúng 4 ảnh tham chiếu đã đính kèm (3 ảnh sản phẩm + 1 ảnh người mẫu cầm sản phẩm).",
+        "Dùng đúng 4 ảnh tham chiếu đã đính kèm theo thứ tự cố định: Ảnh 1 và Ảnh 2 là ảnh sản phẩm gốc (SOLO), Ảnh 3 là ảnh tình tiết công năng thực tế (ACT), Ảnh 4 là khung kết nối người mẫu (MOD - Last Frame).",
+    )
+    out_lines: list[str] = []
+    in_transition = False
+    replaced_bullets = False
+    for line in text.splitlines():
+        if line.startswith("【CHUYỂN CẢNH MƯỢT MÀ"):
+            in_transition = True
+            out_lines.append(line)
+            continue
+        if in_transition and line.startswith("【"):
+            in_transition = False
+        if in_transition:
+            if line.strip().startswith("- Giây "):
+                if not replaced_bullets:
+                    out_lines.append(
+                        "- Thực hiện CHÍNH XÁC trình tự 3 bước bám đích danh 4 ảnh (Ảnh 1-2 -> Ảnh 3 -> Ảnh 4 Last Frame) được ghi ở mục 【CẢNH QUAY】 của từng dòng kịch bản bên dưới."
+                    )
+                    replaced_bullets = True
+                continue
+        out_lines.append(line)
+    return "\n".join(out_lines)
+
+
 def _write_via_excel_com(
     excel_path: Path,
     sheet_name: str,
@@ -88,8 +116,22 @@ def _write_via_excel_com(
     product_name: str,
     packed_lines: list[str],
     sync_active: bool,
+    clip_images: list[list[str]] | None = None,
 ) -> dict[str, Any]:
     """Write directly into the live Excel window using EXCEL7 AccessibleObjectFromWindow."""
+    sb_f2 = ""
+    sb_e2 = ""
+    if sheet_name == "Storyboard-Auto" and excel_path.is_file():
+        try:
+            ro_wb = openpyxl.load_workbook(excel_path, read_only=True, data_only=False)
+            if "V2-OK" in ro_wb.sheetnames:
+                ro_v2 = ro_wb["V2-OK"]
+                sb_f2 = build_storyboard_master_prompt(str(ro_v2["F2"].value or ""))
+                sb_e2 = build_storyboard_master_prompt(str(ro_v2["E2"].value or ""))
+            ro_wb.close()
+        except Exception:
+            pass
+
     payload = {
         "excel_path": str(excel_path),
         "sheet_name": sheet_name,
@@ -97,6 +139,9 @@ def _write_via_excel_com(
         "product_name": product_name,
         "lines": packed_lines,
         "sync_active": sync_active,
+        "clip_images_json": json.dumps(clip_images, ensure_ascii=False) if clip_images else "",
+        "storyboard_f2": sb_f2,
+        "storyboard_e2": sb_e2,
     }
     with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as tf:
         json.dump(payload, tf, ensure_ascii=False)
@@ -133,7 +178,24 @@ if (-not $proc) { throw "Excel workbook not open: $wbName" }
 $win = [GrokExcelWriterBinder]::GetExcelWindow($proc.MainWindowHandle)
 $xl = $win.Application
 $wb = $xl.Workbooks.Item($wbName)
-$ws = $wb.Worksheets.Item($data.sheet_name)
+$ws = $null
+foreach ($s in $wb.Worksheets) {
+    if ($s.Name -eq $data.sheet_name) { $ws = $s; break }
+}
+if (-not $ws) {
+    if ($data.sheet_name -eq "Storyboard-Auto") {
+        $srcWs = $wb.Worksheets.Item("V2-OK")
+        $srcWs.Copy([Type]::Missing, $wb.Worksheets.Item($wb.Worksheets.Count))
+        $ws = $wb.Worksheets.Item($wb.Worksheets.Count)
+        $ws.Name = "Storyboard-Auto"
+        $ws.Range("Q2:DP14").ClearContents()
+        if ($data.storyboard_f2) { $ws.Cells.Item(2, 6).Value2 = [string]$data.storyboard_f2 }
+        if ($data.storyboard_e2) { $ws.Cells.Item(2, 5).Value2 = [string]$data.storyboard_e2 }
+        $ws.Cells.Item(14, 1).Value2 = "clip_images (JSON)"
+    } else {
+        throw "Worksheet not found: $($data.sheet_name)"
+    }
+}
 
 $folderKeyInt = $data.folder_num.TrimStart("0")
 if (-not $folderKeyInt) { $folderKeyInt = $data.folder_num }
@@ -167,6 +229,12 @@ for ($i = 0; $i -lt $data.lines.Count; $i++) {
         $ws.Cells.Item(4 + $i, 2).Value2 = [string]$data.lines[$i]
     }
 }
+if ($data.clip_images_json) {
+    $ws.Cells.Item(14, $targetCol).Value2 = [string]$data.clip_images_json
+    if ($data.sync_active) {
+        $ws.Cells.Item(14, 2).Value2 = [string]$data.clip_images_json
+    }
+}
 $xl.Calculate()
 Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt sheet=$($data.sheet_name)"
 '''
@@ -187,6 +255,24 @@ Write-Output "WRITTEN_COM col=$targetCol folder=$folderKeyInt sheet=$($data.shee
         Path(ps_path).unlink(missing_ok=True)
 
 
+def _ensure_storyboard_sheet_openpyxl(wb: openpyxl.Workbook) -> openpyxl.worksheet.worksheet.Worksheet:
+    """Ensure Storyboard-Auto sheet exists, cloned cleanly from V2-OK with full rules preserved."""
+    if "Storyboard-Auto" in wb.sheetnames:
+        return wb["Storyboard-Auto"]
+    if "V2-OK" not in wb.sheetnames:
+        raise RuntimeError("Khong tim thay sheet V2-OK de nhan ban sang Storyboard-Auto.")
+    ws = wb.copy_worksheet(wb["V2-OK"])
+    ws.title = "Storyboard-Auto"
+    ws["F2"] = build_storyboard_master_prompt(str(ws["F2"].value or ""))
+    ws["E2"] = build_storyboard_master_prompt(str(ws["E2"].value or ""))
+    ws["A14"] = "clip_images (JSON)"
+    for c in range(17, 121):
+        for r in range(2, 15):
+            if ws.cell(r, c).value is not None:
+                ws.cell(r, c).value = None
+    return ws
+
+
 def _write_via_openpyxl(
     excel_path: Path,
     sheet_name: str,
@@ -194,9 +280,13 @@ def _write_via_openpyxl(
     product_name: str,
     packed_lines: list[str],
     sync_active: bool,
+    clip_images: list[list[str]] | None = None,
 ) -> dict[str, Any]:
     wb = openpyxl.load_workbook(excel_path)
-    ws = wb[sheet_name]
+    if sheet_name not in wb.sheetnames and sheet_name == "Storyboard-Auto":
+        ws = _ensure_storyboard_sheet_openpyxl(wb)
+    else:
+        ws = wb[sheet_name]
     folder_int = folder_num.lstrip("0") or folder_num
 
     target_col = None
@@ -222,6 +312,11 @@ def _write_via_openpyxl(
         ws.cell(4 + i, target_col, text)
         if sync_active:
             ws.cell(4 + i, 2, text)
+    if clip_images:
+        cj = json.dumps(clip_images, ensure_ascii=False)
+        ws.cell(14, target_col, cj)
+        if sync_active:
+            ws.cell(14, 2, cj)
 
     wb.save(excel_path)
     col_letter = openpyxl.utils.get_column_letter(target_col)
@@ -242,10 +337,11 @@ def main() -> None:
     product_name = str(payload["product_name"]).strip()
     lines = [str(x).strip() for x in payload["lines"]]
     scene_prompts = [str(x).strip() for x in payload.get("scene_prompts", [])]
+    clip_images = payload.get("clip_images") if isinstance(payload.get("clip_images"), list) else None
 
     warnings = qa_check_lines(lines)
     packed_lines = build_packed_lines(lines, scene_prompts)
-    print(f"QA_CHECK: folder={folder_num} | product={product_name} | lines={len(lines)} | scenes={len(scene_prompts)} | warnings={len(warnings)}")
+    print(f"QA_CHECK: folder={folder_num} | product={product_name} | lines={len(lines)} | scenes={len(scene_prompts)} | clip_images={len(clip_images or [])} | warnings={len(warnings)}")
     for w in warnings:
         print(f"  [WARN] {w}")
 
@@ -255,9 +351,9 @@ def main() -> None:
     excel_path = Path(args.excel)
     sync_active = not args.no_sync_active
     if _is_excel_open(excel_path):
-        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active)
+        info = _write_via_excel_com(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active, clip_images)
     else:
-        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active)
+        info = _write_via_openpyxl(excel_path, args.sheet, folder_num, product_name, packed_lines, sync_active, clip_images)
     print("RESULT:", json.dumps(info, ensure_ascii=False))
 
 

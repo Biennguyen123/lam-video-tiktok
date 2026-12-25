@@ -3,11 +3,12 @@ name: lam-video-tiktok
 description: >-
   Bo skill 5 chang tu dong hoa lam video TikTok Affiliate cho 2 nganh Gia dung
   doi song va Tui xach: (1) Loc san pham/video win Kalodata Free 7 ngay, (2) Tao
-  anh AI Google Flow khunghinh_win_pro (chuan cau truc Kalodata), (3) Smart-crop
-  9:16 bo logo AI + trang duyet anh 1-click, (4) Viet kich ban 15s V3-Win ghi
-  Excel, (5) Day Bot Tele @GrokKian_bot va ghep cap video thanh pham. Dung khi
-  nguoi dung hoi tim san pham/video win Kalodata, tao/cat/duyet anh Flow, viet
-  kich ban V3-Win / V2-OK, hoac chay tron quy trinh lam video TikTok.
+  anh AI Google Flow khunghinh_storyboard_v4 / khunghinh_win_pro, (3) Smart-crop
+  9:16 bo logo AI + trang duyet anh 3 nhom SOLO/ACT/MOD, (4) Viet kich ban 15s
+  V2-OK / Storyboard-Auto ghi Excel, (5) Day Bot Tele @GrokKian_bot va ghep cap
+  video thanh pham. Dung khi nguoi dung hoi tim san pham/video win Kalodata,
+  tao/cat/duyet anh Flow, viet kich ban V2-OK / Storyboard-Auto / V3-Win, hoac
+  chay tron quy trinh lam video TikTok.
 ---
 
 # Quy trình 5 Chặng Làm Video TikTok (`lam-video-tiktok` — Bản Kalodata Win V3)
@@ -24,14 +25,14 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
 - Áp bộ lọc ngành (`Gia dụng đời sống` / `Túi xách`) ít tốn lượt xem chi tiết, chấm điểm 100đ (`Win + Dễ tạo ảnh Google Flow`), xuất Top 5–10 ứng viên để người dùng duyệt.
 - Khi cần phân tích đối thủ: vào `kalodata.com/video`, lọc `Last 7 Days` + `Is AI video: Yes`, tải `.mp4` các mẫu doanh thu cao để bóc tách nhịp cảnh và lời thoại.
 
-## Skill nhỏ 2: Tạo Ảnh AI Google Flow (`khunghinh_win_pro`)
-- **URL Flow Tool V3 Win (`khunghinh_win_pro`):** `https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d`
-- *(Giữ nguyên 2 bản backup cũ: `khunghinhchuan` `46813d48-...` và `khunghinhchuan V2` `117374a6-...`.)*
-- Trên `khunghinh_win_pro`: chọn đúng ngành (`Gia dụng đời sống` hoặc `Túi xách / Thời trang`), thả ảnh Người mẫu + Sản phẩm, bấm/kiểm tra **`AI Tự điền từ ảnh sản phẩm`**, chọn **`Bot Tele Nhỏ (3 Solo + 6 Người)`** hoặc **`Bot Tele Full (3 Solo + 10 Người)`** để sinh đủ 4 loại khung hình win:
-  - `warehouse_crowd` (Tổng kho / Đông khách — giữ chân 0–4s)
-  - `pov_action` (POV đôi tay test công năng / mở ngăn túi)
-  - `lifestyle_action` (Đeo thực tế / Thành quả After)
-  - `product_solo` (3 ảnh nguyên liệu sạch `1, 2, 3`)
+## Skill nhỏ 2: Tạo Ảnh AI Google Flow (`khunghinh_storyboard_v4` & `khunghinh_win_pro`)
+- **URL Flow Tool `khunghinh_storyboard_v4` (Kiểm soát tình tiết 3 nhóm SOLO/ACT/MOD):** `https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/97a1cd23-e414-4908-af48-a6ec797dbe6d`
+- **URL Flow Tool `khunghinh_win_pro` (Bản V3-Win):** `https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d`
+- *(Giữ nguyên 2 bản backup ổn định: `khunghinhchuan` `46813d48-...` và `khunghinhchuan V2` `117374a6-...`.)*
+- Trên **`khunghinh_storyboard_v4`**: chọn ngành (`Gia dụng đời sống` hoặc `Túi xách / Thời trang`), thả ảnh Người mẫu + Sản phẩm, AI tự phân tích công năng sản phẩm sinh ra bộ **11 ảnh (`storyboard_11`)**:
+  - `2 SOLO` (`product_solo`): 2 góc ảnh gốc khóa sản phẩm.
+  - `4 ACT` (`action_proof`): 4 tình tiết thao tác/công năng đặc thù của chính sản phẩm đó (cho xem/sửa nhanh trước khi tạo).
+  - `5 MOD` (`model_frame`): 5 khung người mẫu cầm sản phẩm (`Last Frame`).
 
 ## Skill nhỏ 3: Smart-Crop Bỏ Watermark AI & Trang Duyệt Nhanh 1 Trang
 - Chạy script cục bộ ngay trong thư mục skill (tự nhận diện cả `_SOLO_`, `warehouse_crowd`, `pov_action`, `lifestyle_action`):
@@ -46,9 +47,9 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
 
 ## Skill nhỏ 4: Tạo Thoại Bằng Gemini (Tiết kiệm Token) & Ghi Excel
 - **Ưu tiên tiết kiệm token:** Thay vì tự đọc ảnh và viết thoại trên Antigravity, gọi `scripts/gemini_script_gen.py` (hoặc dùng skill `tao-thoai-gemini`) để Gemini API đọc ảnh và xuất JSON chuẩn QA (`warnings=0`). Nếu dùng Gemini Web miễn phí, xem [docs/gemini_gem_instruction.md](./docs/gemini_gem_instruction.md).
-- Đọc [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md) (hoặc [docs/script_v2_standard.md](./docs/script_v2_standard.md) cho luồng ổn định `V2-OK`).
-- Viết đủ 5 cặp = 10 câu thoại (`60–68` từ/câu, số viết thành chữ tiếng Việt, đưa neo giá lên giữa Phần 1, nêu tình huống dùng thật ở Phần 2, không emoji/từ nhạy cảm TikTok) kèm 10 `scene_prompts` biến hóa khớp từng Ảnh 4.
-- Lưu ra JSON (`folder_number`, `product_name`, `scene_prompts`, `lines`) — mặc định ghi vào sheet ổn định **`V2-OK`** (hoặc chỉ định `--sheet "V3-Win"` khi chạy test A/B). `excel_v2ok_writer.py` tự kiểm tra QA lời thoại và hỗ trợ cả khi Excel đang mở (`EXCEL7` COM) lẫn khi đóng file:
+- Đọc [docs/script_storyboard_auto.md](./docs/script_storyboard_auto.md) (luồng kiểm soát 100% tình tiết 4 ảnh `Storyboard-Auto`), [docs/script_v2_standard.md](./docs/script_v2_standard.md) (luồng sản xuất ổn định `V2-OK`), hoặc [docs/script_v3_win_standard.md](./docs/script_v3_win_standard.md).
+- Hỗ trợ `--mode Storyboard-Auto`: đọc chính bộ ảnh `SOLO`/`ACT`/`MOD` đã cắt duyệt để tự lắp `clip_images[10]`, viết 10 `scene_prompts` 3 bước (`Ảnh 1-2 -> Ảnh 3 -> Ảnh 4 Last Frame`), và viết 10 câu thoại khớp cảnh (`warnings=0`).
+- `excel_v2ok_writer.py` tự kiểm tra QA lời thoại, clone toàn bộ khung luật chất lượng `V2-OK` khi ghi sang `Storyboard-Auto` (lưu kèm `clip_images` ở hàng 14), và hỗ trợ cả Excel đang mở (`EXCEL7` COM) lẫn đóng file:
   ```powershell
   python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\excel_v2ok_writer.py" `
     --script-json ".\scripts_folder<NN>.json" `
@@ -56,7 +57,15 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
   ```
 
 ## Skill nhỏ 5: Đẩy Bot Tele (`@GrokKian_bot`) & Tự Động Ghép Cặp Thành Phẩm
-- Thực hiện batch tạo video bằng skill anh em `video-bot-tele` (`export_excel_jobs.ps1 -SheetName "V3-Win"` -> `@GrokKian_bot` -> `build_report.py`).
+- Luồng **`V2-OK`** ổn định: dùng `video-bot-tele/scripts/export_excel_jobs.ps1`.
+- Luồng **`Storyboard-Auto`** (tách biệt hoàn toàn, giữ nguyên `export_excel_jobs.ps1`): xuất job JSON có đúng 4 ảnh riêng `[SOLO_01, SOLO_02, ACT_k, MOD_m]` cho từng clip và chống đè bằng `max_pair + 1`:
+  ```powershell
+  python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\storyboard_job_exporter.py" `
+    --script-json ".\scripts_storyboard_<NN>.json" `
+    --base-dir "<CHANNEL_BASE_DIR>" `
+    --folder "<NN>" `
+    --max-pairs 1
+  ```
 - Sau khi có báo cáo kiểm cặp, tự động ghép các cặp hợp lệ `X-1.mp4 + X-2.mp4` vào `<video_dir>\THANH_PHAM\` (bỏ qua cặp thiếu; thêm `--add-badge` nếu muốn gắn nhãn `"Giá có thể thay đổi khi hết khuyến mãi"` ở góc dưới phải vùng an toàn):
   ```powershell
   python "$env:USERPROFILE\.gemini\config\skills\lam-video-tiktok\scripts\auto_merge_pairs.py" `

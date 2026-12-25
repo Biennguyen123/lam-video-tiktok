@@ -39,26 +39,48 @@ BANNED_PHRASES = (
 
 
 def classify_role(filename: str) -> str:
-    """Classify an image file as 'solo' (product-only) or 'model' (person/hands interaction)."""
+    """Classify an image file as 'solo' (product-only), 'act' (action/POV proof), or 'model' (presenter Last Frame)."""
     low = filename.lower()
-    if "_solo_" in low or "product_solo" in low or re.match(r"^[123]\.(png|jpg|jpeg|webp)$", low):
+    if "_solo_" in low or "product_solo" in low or re.match(r"^(solo_\d+|[123])\.(png|jpg|jpeg|webp)$", low):
         return "solo"
-    if any(
-        k in low
-        for k in (
-            "_model_",
-            "warehouse_crowd",
-            "pov_action",
-            "lifestyle_action",
-            "store_review",
-            "factory_review",
-            "free_review",
-            "woman_",
-            "girl_",
-            "man_",
-            "person_",
-            "hands_",
-            "hand_",
+    if (
+        "_act_" in low
+        or "action_proof" in low
+        or re.match(r"^act_\d+\.(png|jpg|jpeg|webp)$", low)
+        or any(
+            k in low
+            for k in (
+                "pov_action",
+                "opening_",
+                "adjusting_",
+                "testing_",
+                "pouring_",
+                "hands_",
+                "hand_",
+                "closeup_use",
+                "usage_",
+            )
+        )
+    ):
+        return "act"
+    if (
+        "_model_" in low
+        or "_mod_" in low
+        or "model_frame" in low
+        or re.match(r"^(mod|girl)_\d+\.(png|jpg|jpeg|webp)$", low)
+        or any(
+            k in low
+            for k in (
+                "warehouse_crowd",
+                "lifestyle_action",
+                "store_review",
+                "factory_review",
+                "free_review",
+                "woman_",
+                "girl_",
+                "man_",
+                "person_",
+            )
         )
     ):
         return "model"
@@ -97,6 +119,9 @@ def _compute_saliency_box(arr_rgb: np.ndarray, role: str) -> tuple[int, int, int
     center_x_prior = 1.0 - 0.35 * np.abs(xx - 0.5) * 2.0
     if role == "solo":
         sal = (0.55 * c_norm + 0.45 * e_norm) * center_x_prior
+    elif role == "act":
+        top_bias = np.where(yy < 0.82, 1.0, 0.45)
+        sal = (0.65 * e_norm + 0.35 * c_norm) * center_x_prior * top_bias
     else:
         top_bias = np.where(yy < 0.78, 1.0, 0.40)
         sal = (0.72 * e_norm + 0.28 * c_norm) * center_x_prior * top_bias
@@ -228,9 +253,10 @@ def process_folder(
     max_zoom: float,
 ) -> list[dict[str, Any]]:
     """Smart-crop all supported images in input_dir and return metadata records."""
+    order_map = {"solo": 0, "act": 1, "model": 2}
     files = sorted(
         [p for p in input_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS],
-        key=lambda p: (0 if classify_role(p.name) == "solo" else 1, p.name.lower()),
+        key=lambda p: (order_map.get(classify_role(p.name), 9), p.name.lower()),
     )
     records: list[dict[str, Any]] = []
     for p in files:
@@ -254,7 +280,14 @@ def build_picker_html(
     """Render a standalone 1-page interactive Review Studio (Images + Script Editor)."""
     records_json = json.dumps(records, ensure_ascii=False)
     script_json = json.dumps(
-        script_payload or {"folder_number": folder_num, "product_name": "", "scene_prompts": [""] * 10, "lines": [""] * 10},
+        script_payload
+        or {
+            "folder_number": folder_num,
+            "product_name": "",
+            "scene_prompts": [""] * 10,
+            "lines": [""] * 10,
+            "clip_images": [],
+        },
         ensure_ascii=False,
     )
     safe_target = html.escape(target_dir)
@@ -292,12 +325,18 @@ def build_picker_html(
     .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 14px; }}
     .card {{ background: #171b24; border: 2px solid #262d3d; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; transition: 0.15s; }}
     .card.sel-solo {{ border-color: #f59e0b; box-shadow: 0 0 0 2px #f59e0b44; }}
+    .card.sel-act {{ border-color: #10b981; box-shadow: 0 0 0 2px #10b98144; }}
     .card.sel-model {{ border-color: #3b82f6; box-shadow: 0 0 0 2px #3b82f644; }}
     .thumb-wrap {{ position: relative; aspect-ratio: 9/16; background: #090b0f; cursor: pointer; overflow: hidden; }}
     .thumb-wrap img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
     .badge-num {{ position: absolute; top: 8px; left: 8px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #000b; color: #fff; }}
     .sel-solo .badge-num {{ background: #f59e0b; color: #111; }}
+    .sel-act .badge-num {{ background: #10b981; color: #052e16; }}
     .sel-model .badge-num {{ background: #3b82f6; color: #fff; }}
+    .storyboard-strip {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }}
+    .sb-slot {{ display: flex; flex-direction: column; gap: 3px; align-items: center; font-size: 10.5px; color: #94a3b8; }}
+    .sb-slot img {{ width: 100%; aspect-ratio: 9/16; border-radius: 6px; object-fit: cover; border: 1px solid #334155; background: #090b0f; }}
+    .sb-selects {{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: #cbd5e1; margin-bottom: 6px; }}
     .meta {{ padding: 10px; font-size: 11.5px; color: #cbd5e1; display: flex; flex-direction: column; gap: 6px; }}
     .fname {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: #f8fafc; }}
     .slider-row {{ display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; }}
@@ -326,7 +365,11 @@ def build_picker_html(
   </div>
   <div class="controls">
     <label class="sub">Folder: <input id="folderInput" type="text" value="{safe_folder}" style="width:54px" /></label>
-    <label class="sub">Sheet: <select id="sheetInput"><option value="V2-OK" {"selected" if safe_sheet=="V2-OK" else ""}>V2-OK (Ổn định)</option><option value="V3-Win" {"selected" if safe_sheet=="V3-Win" else ""}>V3-Win (Thử nghiệm)</option></select></label>
+    <label class="sub">Sheet: <select id="sheetInput" onchange="renderImages(); renderScripts();">
+      <option value="Storyboard-Auto" {"selected" if safe_sheet=="Storyboard-Auto" else ""}>Storyboard-Auto (3 nhóm SOLO/ACT/MOD)</option>
+      <option value="V2-OK" {"selected" if safe_sheet=="V2-OK" else ""}>V2-OK (Ổn định)</option>
+      <option value="V3-Win" {"selected" if safe_sheet=="V3-Win" else ""}>V3-Win (Thử nghiệm)</option>
+    </select></label>
     <label class="sub">Thư mục xuất: <input id="targetInput" type="text" value="{safe_target}" style="width:280px" /></label>
     <button class="btn-sec" onclick="autoSelectDefault()">Chọn nhanh Ảnh</button>
     <button class="btn-primary" onclick="exportAll(false)">Chỉ Xuất Ảnh</button>
@@ -344,13 +387,19 @@ def build_picker_html(
 
   <div id="panelImg">
     <div class="section-head">
-      <h2>Ảnh Nguyên Liệu Sản Phẩm (Chọn 3 ảnh -> 1.png, 2.png, 3.png)</h2>
-      <span id="soloCount" class="sub">Đã chọn: 0 / 3</span>
+      <h2 id="soloHeading">1. Nguyên liệu khóa Sản phẩm (SOLO_01..02)</h2>
+      <span id="soloCount" class="sub">Đã chọn: 0</span>
     </div>
     <div id="soloGrid" class="grid"></div>
 
     <div class="section-head">
-      <h2>Ảnh Người Mẫu & Bối Cảnh (Last Frame -> Girl_01.png ..)</h2>
+      <h2 id="actHeading">2. Tình tiết Công năng Sản phẩm (ACT_01..04)</h2>
+      <span id="actCount" class="sub">Đã chọn: 0</span>
+    </div>
+    <div id="actGrid" class="grid"></div>
+
+    <div class="section-head">
+      <h2 id="modelHeading">3. Người mẫu Chốt cảnh (MOD_01..05 - Last Frame)</h2>
       <span id="modelCount" class="sub">Đã chọn: 0</span>
     </div>
     <div id="modelGrid" class="grid"></div>
@@ -375,7 +424,12 @@ const ITEMS = {records_json};
 const SCRIPT_DATA = {script_json};
 const BANNED = {banned_json};
 let soloSel = [];
+let actSel = [];
 let modelSel = [];
+
+function isStoryboardMode() {{
+  return document.getElementById('sheetInput').value === 'Storyboard-Auto';
+}}
 
 function switchTab(name) {{
   document.getElementById('panelImg').classList.toggle('hidden', name !== 'img');
@@ -385,21 +439,39 @@ function switchTab(name) {{
 }}
 
 function renderImages() {{
+  const sbMode = isStoryboardMode();
   const soloGrid = document.getElementById('soloGrid');
+  const actGrid = document.getElementById('actGrid');
   const modelGrid = document.getElementById('modelGrid');
   soloGrid.innerHTML = '';
+  actGrid.innerHTML = '';
   modelGrid.innerHTML = '';
 
+  document.getElementById('soloHeading').textContent = sbMode
+    ? '1. Nguyên liệu khóa Sản phẩm (Chọn 2 ảnh -> SOLO_01..02.png)'
+    : 'Ảnh Nguyên Liệu Sản Phẩm (Chọn 3 ảnh -> 1.png, 2.png, 3.png)';
+  document.getElementById('actHeading').textContent = sbMode
+    ? '2. Tình tiết Công năng Đặc thù (Chọn 4 ảnh -> ACT_01..04.png)'
+    : '2. Ảnh Tình tiết / Thao tác (Sẽ gộp sang Girl_xx khi xuất V2-OK/V3-Win)';
+  document.getElementById('modelHeading').textContent = sbMode
+    ? '3. Người mẫu Chốt cảnh (Chọn 5 ảnh -> MOD_01..05.png - Last Frame)'
+    : '3. Ảnh Người Mẫu & Bối Cảnh (Last Frame -> Girl_01.png ..)';
+
   ITEMS.forEach((item, idx) => {{
-    const isSolo = item.role === 'solo';
     const soloPos = soloSel.indexOf(item.crop_rel);
+    const actPos = actSel.indexOf(item.crop_rel);
     const modelPos = modelSel.indexOf(item.crop_rel);
     const card = document.createElement('div');
-    card.className = 'card' + (soloPos >= 0 ? ' sel-solo' : (modelPos >= 0 ? ' sel-model' : ''));
+    let selClass = '';
+    if (soloPos >= 0) selClass = ' sel-solo';
+    else if (actPos >= 0) selClass = ' sel-act';
+    else if (modelPos >= 0) selClass = ' sel-model';
+    card.className = 'card' + selClass;
 
-    let badgeText = isSolo ? 'Nguyên liệu' : 'Người mẫu';
-    if (soloPos >= 0) badgeText = `Ảnh #${{soloPos + 1}}`;
-    if (modelPos >= 0) badgeText = `Girl_${{String(modelPos + 1).padStart(2, '0')}}`;
+    let badgeText = item.role === 'solo' ? 'SOLO' : (item.role === 'act' ? 'ACT' : 'MOD');
+    if (soloPos >= 0) badgeText = sbMode ? `SOLO_${{String(soloPos + 1).padStart(2, '0')}}` : `Ảnh #${{soloPos + 1}}`;
+    if (actPos >= 0) badgeText = sbMode ? `ACT_${{String(actPos + 1).padStart(2, '0')}}` : `ACT #${{actPos + 1}}`;
+    if (modelPos >= 0) badgeText = sbMode ? `MOD_${{String(modelPos + 1).padStart(2, '0')}}` : `Girl_${{String(modelPos + 1).padStart(2, '0')}}`;
 
     const trimPct = Math.round((item.bottom_trim_pct || 0.14) * 100);
     const zoomVal = item.max_zoom || 1.25;
@@ -421,18 +493,23 @@ function renderImages() {{
           <input type="range" min="100" max="170" step="5" value="${{Math.round(zoomVal*100)}}" oninput="document.getElementById('lbl_zoom_${{idx}}').textContent=(this.value/100).toFixed(2)+'x'" onchange="applyCrop(${{idx}}, null, this.value/100, null)" />
         </div>
         <div class="card-actions">
-          <button class="mini-btn" onclick="applyCrop(${{idx}}, 0.28, 1.35, -0.2)">Cắt mạnh đáy (28%)</button>
+          <button class="mini-btn" onclick="applyCrop(${{idx}}, 0.28, 1.35, -0.2)">Cắt mạnh (28%)</button>
           <button class="mini-btn" onclick="applyCrop(${{idx}}, 0.14, 1.0, 0.0)">Mặc định</button>
-          <button class="mini-btn" onclick="switchRole(${{idx}})">Đổi nhóm</button>
+          <button class="mini-btn" onclick="switchRole(${{idx}}, 'solo')">-> SOLO</button>
+          <button class="mini-btn" onclick="switchRole(${{idx}}, 'act')">-> ACT</button>
+          <button class="mini-btn" onclick="switchRole(${{idx}}, 'model')">-> MOD</button>
         </div>
       </div>
     `;
-    (isSolo ? soloGrid : modelGrid).appendChild(card);
+    if (item.role === 'solo') soloGrid.appendChild(card);
+    else if (item.role === 'act') actGrid.appendChild(card);
+    else modelGrid.appendChild(card);
   }});
 
-  document.getElementById('soloCount').textContent = `Đã chọn: ${{soloSel.length}} / 3`;
-  document.getElementById('modelCount').textContent = `Đã chọn: ${{modelSel.length}}`;
-  document.getElementById('imgTabCount').textContent = `${{soloSel.length}} + ${{modelSel.length}}`;
+  document.getElementById('soloCount').textContent = sbMode ? `Đã chọn: ${{soloSel.length}} / 2` : `Đã chọn: ${{soloSel.length}} / 3`;
+  document.getElementById('actCount').textContent = sbMode ? `Đã chọn: ${{actSel.length}} / 4` : `Đã chọn: ${{actSel.length}}`;
+  document.getElementById('modelCount').textContent = sbMode ? `Đã chọn: ${{modelSel.length}} / 5` : `Đã chọn: ${{modelSel.length}}`;
+  document.getElementById('imgTabCount').textContent = `${{soloSel.length}} + ${{actSel.length}} + ${{modelSel.length}}`;
 }}
 
 function checkLineQA(text) {{
@@ -475,16 +552,102 @@ function suggestSceneForClip(imgName, clipIdx) {{
     : 'Giây 0-5 cận chi tiết sử dụng thực tế từ Ảnh 1-3; Giây 5-15 về người mẫu cầm sản phẩm hoàn chỉnh (Ảnh 4), gật đầu chắc chắn chỉ tay góc dưới trái.';
 }}
 
-function autoSuggestScenesFromImages() {{
-  if (!SCRIPT_DATA.scene_prompts) SCRIPT_DATA.scene_prompts = new Array(10).fill('');
+function findCropRelByName(name) {{
+  if (!name) return '';
+  const exact = ITEMS.find(x => x.crop_rel === name);
+  if (exact) return exact.crop_rel;
+  const low = name.toLowerCase();
+  if (low.startsWith('solo_')) {{
+    const k = parseInt(low.replace('solo_', ''), 10) - 1;
+    if (!isNaN(k) && soloSel[k]) return soloSel[k];
+  }}
+  if (low.startsWith('act_')) {{
+    const k = parseInt(low.replace('act_', ''), 10) - 1;
+    if (!isNaN(k) && actSel[k]) return actSel[k];
+  }}
+  if (low.startsWith('mod_')) {{
+    const k = parseInt(low.replace('mod_', ''), 10) - 1;
+    if (!isNaN(k) && modelSel[k]) return modelSel[k];
+  }}
+  return '';
+}}
+
+function ensureClipImages() {{
+  if (!Array.isArray(SCRIPT_DATA.clip_images)) SCRIPT_DATA.clip_images = [];
   for (let i = 0; i < 10; i++) {{
-    const imgRel = modelSel.length ? modelSel[i % modelSel.length] : '';
-    SCRIPT_DATA.scene_prompts[i] = suggestSceneForClip(imgRel, i);
+    const s1 = soloSel[0] || '';
+    const s2 = soloSel[1] || soloSel[0] || '';
+    const defAct = actSel.length ? actSel[Math.floor(i / 2) % actSel.length] : (modelSel[i % Math.max(1, modelSel.length)] || '');
+    const defMod = modelSel.length ? modelSel[i % modelSel.length] : defAct;
+    const cur = SCRIPT_DATA.clip_images[i];
+    if (!Array.isArray(cur) || cur.length < 4) {{
+      SCRIPT_DATA.clip_images[i] = [s1, s2, defAct, defMod];
+    }} else {{
+      SCRIPT_DATA.clip_images[i] = [
+        findCropRelByName(cur[0]) || s1,
+        findCropRelByName(cur[1]) || s2,
+        findCropRelByName(cur[2]) || defAct,
+        findCropRelByName(cur[3]) || defMod,
+      ];
+    }}
+  }}
+}}
+
+function updateClipSlot(clipIdx, slotIdx, val) {{
+  ensureClipImages();
+  SCRIPT_DATA.clip_images[clipIdx][slotIdx] = val;
+  renderScripts();
+}}
+
+function autoSuggestScenesFromImages() {{
+  ensureClipImages();
+  if (!SCRIPT_DATA.scene_prompts) SCRIPT_DATA.scene_prompts = new Array(10).fill('');
+  const sbMode = isStoryboardMode();
+  for (let i = 0; i < 10; i++) {{
+    const ci = SCRIPT_DATA.clip_images[i];
+    if (sbMode) {{
+      const actTag = actSel.indexOf(ci[2]) >= 0 ? `ACT_${{String(actSel.indexOf(ci[2]) + 1).padStart(2, '0')}}` : (ci[2] || 'ACT');
+      const modTag = modelSel.indexOf(ci[3]) >= 0 ? `MOD_${{String(modelSel.indexOf(ci[3]) + 1).padStart(2, '0')}}` : (ci[3] || 'MOD');
+      SCRIPT_DATA.scene_prompts[i] =
+        `- Bước 1 (Giây 0-4, dùng Ảnh 1-2): Mở cận chi tiết sản phẩm trong SOLO_01/SOLO_02 sắc nét, giữ nguyên phom và nhãn.\n` +
+        `- Bước 2 (Giây 4-10, dùng Ảnh 3): Match-Cut dứt khoát sang đúng hành động thực tế trong ${{actTag}}, khớp nhịp lời thoại.\n` +
+        `- Bước 3 (Giây 10-15, dùng Ảnh 4 Last Frame): Cắt mượt về người mẫu trong ${{modTag}}, gật đầu tự tin đọc trọn câu cuối.`;
+    }} else {{
+      SCRIPT_DATA.scene_prompts[i] = suggestSceneForClip(ci[3] || '', i);
+    }}
   }}
   renderScripts();
 }}
 
+function buildClipPreviewHtml(clipIdx) {{
+  const sbMode = isStoryboardMode();
+  const ci = SCRIPT_DATA.clip_images[clipIdx] || [];
+  if (!sbMode) {{
+    const modelPool = [...actSel, ...modelSel];
+    const imgRel = modelPool.length ? modelPool[clipIdx % modelPool.length] : '';
+    return imgRel ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(imgRel)}}" title="Ảnh 4 (Last Frame)" />` : '';
+  }}
+  const labels = ['Ảnh 1 (SOLO_01)', 'Ảnh 2 (SOLO_02)', 'Ảnh 3 (ACT)', 'Ảnh 4 (MOD - Last)'];
+  const slotsHtml = ci.map((rel, sIdx) => `
+    <div class="sb-slot">
+      ${{rel ? `<img src="/cropped/${{encodeURIComponent(rel)}}" title="${{rel}}" />` : '<div style="aspect-ratio:9/16;background:#090b0f;border-radius:6px;width:100%;"></div>'}}
+      <span>${{labels[sIdx]}}</span>
+    </div>
+  `).join('');
+
+  const actOpts = actSel.map((r, k) => `<option value="${{r}}" ${{ci[2]===r?'selected':''}}>ACT_${{String(k+1).padStart(2,'0')}} (${{r.slice(0,18)}})</option>`).join('');
+  const modOpts = modelSel.map((r, k) => `<option value="${{r}}" ${{ci[3]===r?'selected':''}}>MOD_${{String(k+1).padStart(2,'0')}} (${{r.slice(0,18)}})</option>`).join('');
+  return `
+    <div class="storyboard-strip">${{slotsHtml}}</div>
+    <div class="sb-selects">
+      <label>Ảnh 3 (ACT): <select onchange="updateClipSlot(${{clipIdx}}, 2, this.value)">${{actOpts}}</select></label>
+      <label>Ảnh 4 (MOD): <select onchange="updateClipSlot(${{clipIdx}}, 3, this.value)">${{modOpts}}</select></label>
+    </div>
+  `;
+}}
+
 function renderScripts() {{
+  ensureClipImages();
   document.getElementById('productNameInput').value = SCRIPT_DATA.product_name || '';
   const list = document.getElementById('scriptList');
   list.innerHTML = '';
@@ -492,6 +655,7 @@ function renderScripts() {{
   if (!SCRIPT_DATA.scene_prompts) SCRIPT_DATA.scene_prompts = new Array(10).fill('');
   const scenes = SCRIPT_DATA.scene_prompts;
   let totalIssues = 0;
+  const sbMode = isStoryboardMode();
 
   for (let p = 0; p < 5; p++) {{
     const i1 = p * 2;
@@ -500,8 +664,6 @@ function renderScripts() {{
     const t2 = lines[i2] || '';
     const s1 = scenes[i1] || '';
     const s2 = scenes[i2] || '';
-    const img1 = modelSel.length ? modelSel[i1 % modelSel.length] : '';
-    const img2 = modelSel.length ? modelSel[i2 % modelSel.length] : '';
     const q1 = checkLineQA(t1);
     const q2 = checkLineQA(t2);
     totalIssues += q1.issues.length + q2.issues.length;
@@ -514,12 +676,13 @@ function renderScripts() {{
           <b>Cặp ${{p+1}} — Phần 1 (${{p+1}}-1: Hook & Neo giá)</b>
           <span id="qa_${{i1}}" class="${{q1.issues.length ? 'qa-warn' : 'qa-ok'}}">${{q1.words}} từ ${{q1.issues.length ? '• ' + q1.issues.join(', ') : '• Đạt'}}</span>
         </div>
+        ${{sbMode ? buildClipPreviewHtml(i1) : ''}}
         <div class="clip-row">
-          ${{img1 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img1)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i1 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
+          ${{!sbMode ? buildClipPreviewHtml(i1) : ''}}
           <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP • khớp ${{img1 ? 'Girl_' + String((i1 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP):</div>
             <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i1}}]=this.value">${{s1}}</textarea>
-            <div class="sub">Lời thoại (Col B):</div>
+            <div class="sub">Lời thoại:</div>
             <textarea oninput="onEditLine(${{i1}}, this.value)">${{t1}}</textarea>
           </div>
         </div>
@@ -529,12 +692,13 @@ function renderScripts() {{
           <b>Cặp ${{p+1}} — Phần 2 (${{p+1}}-2: Chứng minh & Chốt đơn)</b>
           <span id="qa_${{i2}}" class="${{q2.issues.length ? 'qa-warn' : 'qa-ok'}}">${{q2.words}} từ ${{q2.issues.length ? '• ' + q2.issues.join(', ') : '• Đạt'}}</span>
         </div>
+        ${{sbMode ? buildClipPreviewHtml(i2) : ''}}
         <div class="clip-row">
-          ${{img2 ? `<img class="clip-thumb" src="/cropped/${{encodeURIComponent(img2)}}" title="Ảnh 4 (Last Frame): Girl_${{String((i2 % modelSel.length)+1).padStart(2,'0')}}" />` : ''}}
+          ${{!sbMode ? buildClipPreviewHtml(i2) : ''}}
           <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
-            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP • khớp ${{img2 ? 'Girl_' + String((i2 % modelSel.length)+1).padStart(2,'0') : 'Ảnh 4'}}):</div>
+            <div class="sub">Đạo diễn cảnh (gộp cùng Lời thoại vào cột SP):</div>
             <textarea class="scene-input" oninput="SCRIPT_DATA.scene_prompts[${{i2}}]=this.value">${{s2}}</textarea>
-            <div class="sub">Lời thoại (Col B):</div>
+            <div class="sub">Lời thoại:</div>
             <textarea oninput="onEditLine(${{i2}}, this.value)">${{t2}}</textarea>
           </div>
         </div>
@@ -554,11 +718,16 @@ function onEditLine(idx, val) {{
 }}
 
 function toggleSelect(cropRel, role) {{
+  const maxSolo = isStoryboardMode() ? 2 : 3;
   if (role === 'solo') {{
     const i = soloSel.indexOf(cropRel);
     if (i >= 0) soloSel.splice(i, 1);
-    else if (soloSel.length < 3) soloSel.push(cropRel);
+    else if (soloSel.length < maxSolo) soloSel.push(cropRel);
     else {{ soloSel.shift(); soloSel.push(cropRel); }}
+  }} else if (role === 'act') {{
+    const i = actSel.indexOf(cropRel);
+    if (i >= 0) actSel.splice(i, 1);
+    else actSel.push(cropRel);
   }} else {{
     const i = modelSel.indexOf(cropRel);
     if (i >= 0) modelSel.splice(i, 1);
@@ -568,18 +737,24 @@ function toggleSelect(cropRel, role) {{
   renderImages();
 }}
 
-function switchRole(idx) {{
+function switchRole(idx, newRole) {{
   const item = ITEMS[idx];
-  item.role = item.role === 'solo' ? 'model' : 'solo';
+  item.role = newRole;
   soloSel = soloSel.filter(x => x !== item.crop_rel);
+  actSel = actSel.filter(x => x !== item.crop_rel);
   modelSel = modelSel.filter(x => x !== item.crop_rel);
+  if (newRole === 'solo') soloSel.push(item.crop_rel);
+  else if (newRole === 'act') actSel.push(item.crop_rel);
+  else modelSel.push(item.crop_rel);
   renderScripts();
   renderImages();
 }}
 
 function autoSelectDefault() {{
-  soloSel = ITEMS.filter(x => x.role === 'solo').slice(0, 3).map(x => x.crop_rel);
-  modelSel = ITEMS.filter(x => x.role === 'model').map(x => x.crop_rel);
+  const maxSolo = isStoryboardMode() ? 2 : 3;
+  soloSel = ITEMS.filter(x => x.role === 'solo').slice(0, maxSolo).map(x => x.crop_rel);
+  actSel = ITEMS.filter(x => x.role === 'act').slice(0, 4).map(x => x.crop_rel);
+  modelSel = ITEMS.filter(x => x.role === 'model').slice(0, 5).map(x => x.crop_rel);
   renderScripts();
   renderImages();
 }}
@@ -606,16 +781,28 @@ async function exportAll(writeExcel) {{
   const folder = document.getElementById('folderInput').value.trim();
   const baseDir = document.getElementById('targetInput').value.trim();
   const sheet = document.getElementById('sheetInput').value;
+  const sbMode = sheet === 'Storyboard-Auto';
   SCRIPT_DATA.folder_number = folder;
   SCRIPT_DATA.product_name = document.getElementById('productNameInput').value.trim();
 
-  if (soloSel.length !== 3) {{
-    alert('Vui lòng chọn đủ 3 ảnh Nguyên Liệu (1, 2, 3) trước khi xuất!');
-    return;
-  }}
-  if (modelSel.length === 0) {{
-    alert('Vui lòng chọn ít nhất 1 ảnh Người Mẫu / Bối Cảnh!');
-    return;
+  if (sbMode) {{
+    if (soloSel.length < 2) {{
+      alert('Storyboard-Auto cần chọn đủ 2 ảnh SOLO (SOLO_01, SOLO_02)!');
+      return;
+    }}
+    if (actSel.length === 0 || modelSel.length === 0) {{
+      alert('Storyboard-Auto cần ít nhất 1 ảnh ACT và 1 ảnh MOD!');
+      return;
+    }}
+  }} else {{
+    if (soloSel.length !== 3) {{
+      alert('Vui lòng chọn đủ 3 ảnh Nguyên Liệu (1, 2, 3) trước khi xuất!');
+      return;
+    }}
+    if (actSel.length + modelSel.length === 0) {{
+      alert('Vui lòng chọn ít nhất 1 ảnh Người Mẫu / Bối Cảnh!');
+      return;
+    }}
   }}
 
   const res = await fetch('/api/export', {{
@@ -625,6 +812,7 @@ async function exportAll(writeExcel) {{
       folder,
       base_dir: baseDir,
       solo: soloSel,
+      acts: actSel,
       models: modelSel,
       write_excel: writeExcel,
       sheet,
@@ -728,28 +916,66 @@ def serve_review_ui(
                     out_base = Path(str(data.get("base_dir", base_dir)).strip())
                     dest_dir = out_base / "giai nen" / folder_num
                     dest_dir.mkdir(parents=True, exist_ok=True)
+                    sheet = str(data.get("sheet", sheet_name))
                     count = 0
-                    for idx, rel in enumerate(data.get("solo", []), start=1):
-                        src = cropped_dir / Path(rel).name
-                        if src.is_file():
-                            shutil.copy2(src, dest_dir / f"{idx}.png")
-                            count += 1
-                    for idx, rel in enumerate(data.get("models", []), start=1):
-                        src = cropped_dir / Path(rel).name
-                        if src.is_file():
-                            shutil.copy2(src, dest_dir / f"Girl_{idx:02d}.png")
-                            count += 1
+                    rename_map: dict[str, str] = {}
+
+                    if sheet == "Storyboard-Auto":
+                        for idx, rel in enumerate(data.get("solo", []), start=1):
+                            src = cropped_dir / Path(rel).name
+                            out_name = f"SOLO_{idx:02d}.png"
+                            if src.is_file():
+                                shutil.copy2(src, dest_dir / out_name)
+                                rename_map[Path(rel).name] = out_name
+                                count += 1
+                        for idx, rel in enumerate(data.get("acts", []), start=1):
+                            src = cropped_dir / Path(rel).name
+                            out_name = f"ACT_{idx:02d}.png"
+                            if src.is_file():
+                                shutil.copy2(src, dest_dir / out_name)
+                                rename_map[Path(rel).name] = out_name
+                                count += 1
+                        for idx, rel in enumerate(data.get("models", []), start=1):
+                            src = cropped_dir / Path(rel).name
+                            out_name = f"MOD_{idx:02d}.png"
+                            if src.is_file():
+                                shutil.copy2(src, dest_dir / out_name)
+                                rename_map[Path(rel).name] = out_name
+                                count += 1
+                    else:
+                        for idx, rel in enumerate(data.get("solo", []), start=1):
+                            src = cropped_dir / Path(rel).name
+                            out_name = f"{idx}.png"
+                            if src.is_file():
+                                shutil.copy2(src, dest_dir / out_name)
+                                rename_map[Path(rel).name] = out_name
+                                count += 1
+                        combined_models = list(data.get("acts", [])) + list(data.get("models", []))
+                        for idx, rel in enumerate(combined_models, start=1):
+                            src = cropped_dir / Path(rel).name
+                            out_name = f"Girl_{idx:02d}.png"
+                            if src.is_file():
+                                shutil.copy2(src, dest_dir / out_name)
+                                rename_map[Path(rel).name] = out_name
+                                count += 1
 
                     excel_msg = ""
                     sp_payload = data.get("script_payload")
+                    if sp_payload:
+                        if isinstance(sp_payload.get("clip_images"), list):
+                            mapped_clips = []
+                            for row_imgs in sp_payload["clip_images"]:
+                                if isinstance(row_imgs, list):
+                                    mapped_clips.append([rename_map.get(Path(x).name, Path(x).name) if x else "" for x in row_imgs])
+                            sp_payload["clip_images"] = mapped_clips
+                        (dest_dir / "approved_storyboard.json").write_text(
+                            json.dumps(sp_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+                        )
                     if sp_payload and script_json_path:
                         script_json_path.write_text(json.dumps(sp_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
                     if data.get("write_excel") and sp_payload:
-                        target_json = script_json_path or (cropped_dir / "approved_scripts.json")
-                        if not script_json_path:
-                            target_json.write_text(json.dumps(sp_payload, ensure_ascii=False, indent=2), encoding="utf-8")
-                        sheet = str(data.get("sheet", sheet_name))
+                        target_json = script_json_path or (dest_dir / "approved_storyboard.json")
                         res = subprocess.run(
                             [sys.executable, str(writer_script), "--script-json", str(target_json), "--excel", excel_path, "--sheet", sheet],
                             capture_output=True,

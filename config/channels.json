@@ -7,11 +7,13 @@
       "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
       "sheet_name": "V2-OK",
       "experimental_sheet_name": "V3-Win",
+      "storyboard_sheet_name": "Storyboard-Auto",
       "base_dir": "D:\\OneDrive\\kenh tiktok\\Men vigor\\VIDEO\\03-1218 - gia dung  -chua dang",
       "alt_base_dirs": [
         "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
         "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\07-1119 gia dung - CHUA DANG"
       ],
+      "flow_storyboard_v4_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/97a1cd23-e414-4908-af48-a6ec797dbe6d",
       "flow_win_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d",
       "flow_v2_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/117374a6-f86a-4eca-b7ad-35dbc5937409",
       "models_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach",
@@ -23,10 +25,12 @@
       "excel_path": "D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx",
       "sheet_name": "V2-OK",
       "experimental_sheet_name": "V3-Win",
+      "storyboard_sheet_name": "Storyboard-Auto",
       "base_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\10-1216 - gia dung tui xach  -  chua dang",
       "alt_base_dirs": [
         "D:\\OneDrive\\kenh tiktok\\Tui xach\\video\\be nho\\09 - 1208-tui xach chua dang"
       ],
+      "flow_storyboard_v4_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/97a1cd23-e414-4908-af48-a6ec797dbe6d",
       "flow_win_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d",
       "flow_v2_url": "https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/117374a6-f86a-4eca-b7ad-35dbc5937409",
       "models_dir": "D:\\OneDrive\\kenh tiktok\\Tui xach",

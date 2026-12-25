@@ -60,12 +60,12 @@
     <div class="card header">
       <div>
         <h1>Sơ đồ Kết nối Graphify — Hệ thống TikTok Affiliate 5 Chặng</h1>
-        <div class="sub">Click vào từng nút để xem vị trí tệp, các hàm đã index trên Graphify và luồng tách bạch Production (<code>V2-OK</code>) vs Thử nghiệm (<code>V3-Win</code>).</div>
+        <div class="sub">Click vào từng nút để xem vị trí tệp, các hàm đã index trên Graphify và luồng tách bạch Production (<code>V2-OK</code>) vs Thử nghiệm (<code>Storyboard-Auto</code> / <code>V3-Win</code>).</div>
       </div>
       <div class="filters">
-        <button onclick="setFilter('all')" id="btn-all" class="btn active">Tất cả (22 nút)</button>
+        <button onclick="setFilter('all')" id="btn-all" class="btn active">Tất cả (25 nút)</button>
         <button onclick="setFilter('prod')" id="btn-prod" class="btn">Luồng ổn định (V2-OK)</button>
-        <button onclick="setFilter('exp')" id="btn-exp" class="btn">Nhánh thử nghiệm (V3-Win)</button>
+        <button onclick="setFilter('exp')" id="btn-exp" class="btn">Luồng mới (Storyboard-Auto)</button>
         <button onclick="setFilter('graphify')" id="btn-graphify" class="btn">Đã index Graphify</button>
       </div>
     </div>
@@ -139,50 +139,57 @@
       { id: 'channels_cfg', x: 285, y: 115, w: 154, h: 60, stage: 2, track: ['prod', 'exp'], title: 'channels.json', sub: 'Gia dụng & Túi xách', path: 'lam-video-tiktok/config/channels.json', desc: 'Cấu hình đường dẫn Excel, BaseDir, URL Flow Tools và tông giọng 2 ngành.', badge: 'Config' },
       { id: 'flow_v1', x: 285, y: 220, w: 154, h: 60, stage: 2, track: ['prod'], title: 'khunghinhchuan', sub: 'Bản gốc (Giữ nguyên)', path: 'flow.google.com/.../tool/46813d48-f900-427f-9d90-e584ef178737', desc: 'Tool Flow gốc tạo 3 Solo + 3 Người. Được giữ nguyên 100% làm backup.', badge: 'Production / Backup' },
       { id: 'flow_v2', x: 285, y: 315, w: 154, h: 64, stage: 2, track: ['prod'], title: 'khunghinhchuan V2', sub: 'Auto-fill + 3 Solo + 6/10', path: 'flow.google.com/.../tool/117374a6-f86a-4eca-b7ad-35dbc5937409', desc: 'Thêm chọn ngành Gia dụng/Túi xách, nút AI Tự điền từ ảnh SP, xuất chuẩn 3 Solo + 6/10 Người.', badge: 'Production / Backup' },
-      { id: 'flow_win', x: 285, y: 425, w: 154, h: 68, stage: 2, track: ['exp'], title: 'khunghinh_win_pro', sub: 'Tổng kho · POV · Lifestyle', path: 'flow.google.com/.../tool/e078d649-8011-4e13-8d06-0d6850c62c2d', desc: 'Nhân bản theo mẫu thắng lớn Kalodata: warehouse_crowd, pov_action (chỉ SP), lifestyle_action, product_solo.', badge: 'Thử nghiệm (/plan)' },
-      { id: 'raw_dl', x: 285, y: 545, w: 154, h: 60, stage: 2, track: ['prod', 'exp'], title: 'Downloads\\tải xuống', sub: 'Ảnh 768x1376 từ Flow', path: 'C:\\Users\\Admin\\Downloads\\tải xuống', desc: 'Ảnh tải về từ Google Flow (có logo ngôi sao AI ở ~9–11% đáy).', badge: 'Đầu ra Flow' },
+      { id: 'flow_win', x: 285, y: 400, w: 154, h: 60, stage: 2, track: ['exp'], title: 'khunghinh_win_pro', sub: 'V3-Win (Cũ)', path: 'flow.google.com/.../tool/e078d649-8011-4e13-8d06-0d6850c62c2d', desc: 'Bản thử nghiệm V3: warehouse_crowd, pov_action, lifestyle_action, product_solo.', badge: 'Thử nghiệm V3' },
+      { id: 'flow_sb', x: 285, y: 478, w: 154, h: 66, stage: 2, track: ['exp'], title: 'khunghinh_storyboard_v4', sub: '2 SOLO + 4 ACT + 5 MOD', path: 'flow.google.com/.../tool/97a1cd23-e414-4908-af48-a6ec797dbe6d', desc: 'Tự phân tích SP sinh 4 cảnh ACT đặc thù công năng, xóa lỗi dải sàn 20% dưới đáy.', badge: 'Storyboard-Auto' },
+      { id: 'raw_dl', x: 285, y: 565, w: 154, h: 60, stage: 2, track: ['prod', 'exp'], title: 'Downloads\\tải xuống', sub: 'Ảnh 768x1376 từ Flow', path: 'C:\\Users\\Admin\\Downloads\\tải xuống', desc: 'Ảnh tải về từ Google Flow (có logo ngôi sao AI ở ~9–11% đáy).', badge: 'Đầu ra Flow' },
 
-      { id: 'smart_crop', x: 482, y: 230, w: 162, h: 78, stage: 3, track: ['prod', 'exp'], title: 'smart_crop_and_review', sub: 'Cắt 14% đáy · Zoom 9:16', path: 'lam-video-tiktok/scripts/smart_crop_and_review.py', desc: 'Tự cắt sạch 14% đáy bỏ logo AI, saliency crop 1080x1920, mở Bảng Duyệt 2-trong-1 (http://127.0.0.1:8765/).', badge: 'Script Python' },
-      { id: 'review_ui', x: 482, y: 365, w: 162, h: 76, stage: 3, track: ['prod', 'exp'], title: 'Bảng Duyệt 1 Trang', sub: 'Tab Ảnh + Tab Thoại', path: 'http://127.0.0.1:8765/', desc: 'Chỉnh cắt đáy/zoom từng ảnh, đọc sửa 10 câu thoại + cảnh quay, bấm Chốt Duyệt.', badge: 'Human-in-the-loop' },
-      { id: 'giai_nen', x: 482, y: 515, w: 162, h: 68, stage: 3, track: ['prod', 'exp'], title: 'giai nen\\<NN>\\', sub: '1..3.png + Girl_01..10', path: 'BaseDir\\giai nen\\<NN>\\', desc: 'Bộ ảnh sạch chuẩn tên cho Bot Tele: 3 ảnh nguyên liệu cố định + ảnh Last Frame.', badge: 'Đầu ra ảnh sạch' },
+      { id: 'smart_crop', x: 482, y: 200, w: 162, h: 74, stage: 3, track: ['prod', 'exp'], title: 'smart_crop_and_review', sub: 'Cắt 14% đáy · 3 nhóm', path: 'lam-video-tiktok/scripts/smart_crop_and_review.py', desc: 'Tự cắt sạch 14% đáy, phân 3 nhóm SOLO/ACT/MOD, mở Bảng Duyệt (127.0.0.1:8765).', badge: 'Script Python' },
+      { id: 'gemini_gen', x: 482, y: 310, w: 162, h: 74, stage: 3, track: ['prod', 'exp'], title: 'gemini_script_gen.py', sub: 'Gemini Vision · 0 token', path: 'lam-video-tiktok/scripts/gemini_script_gen.py', desc: 'Đọc trực tiếp ảnh SOLO/ACT/MOD, lắp ghép clip_images[10] + scene_prompts 3 bước + 10 câu thoại.', badge: 'Gemini API' },
+      { id: 'review_ui', x: 482, y: 425, w: 162, h: 72, stage: 3, track: ['prod', 'exp'], title: 'Bảng Duyệt 1 Trang', sub: 'Xem 4 ảnh + Sửa thoại', path: 'http://127.0.0.1:8765/', desc: 'Chỉnh cắt đáy/zoom từng ảnh, xem 4 ảnh ghép từng clip & sửa thoại rồi bấm Chốt Duyệt.', badge: 'Human-in-the-loop' },
+      { id: 'giai_nen', x: 482, y: 540, w: 162, h: 68, stage: 3, track: ['prod', 'exp'], title: 'giai nen\\<NN>\\', sub: 'SOLO / ACT / MOD hoặc 1..3', path: 'BaseDir\\giai nen\\<NN>\\', desc: 'Kho ảnh sạch cho Bot Tele (V2-OK: 1..3 + Girl_01..; Storyboard-Auto: SOLO_01..02, ACT_01..04, MOD_01..05).', badge: 'Đầu ra ảnh sạch' },
 
-      { id: 'std_v2', x: 693, y: 125, w: 178, h: 62, stage: 4, track: ['prod'], title: 'script_v2_standard', sub: '60–68 từ · 9 Hook', path: 'lam-video-tiktok/docs/script_v2_standard.md', desc: 'Chuẩn thoại 15s V2-OK (nối tiếp instruction cũ 15s.txt, bỏ từ nhạy cảm TikTok).', badge: 'Chuẩn ổn định' },
-      { id: 'std_v3', x: 693, y: 215, w: 178, h: 62, stage: 4, track: ['exp'], title: 'script_v3_win_standard', sub: 'Hook Kalodata · Neo giá sớm', path: 'lam-video-tiktok/docs/script_v3_win_standard.md', desc: 'Chuẩn thoại V3-Win học từ @shophuongbong97, @dungmet5, @xinhreviewthat.', badge: 'Thử nghiệm (/plan)' },
-      { id: 'excel_writer', x: 693, y: 325, w: 178, h: 70, stage: 4, track: ['prod', 'exp'], title: 'excel_v2ok_writer.py', sub: 'QA + COM / openpyxl', path: 'lam-video-tiktok/scripts/excel_v2ok_writer.py', desc: 'Kiểm đếm số từ/ký tự số, gộp 【CẢNH QUAY】+【LỜI THOẠI】 vào cột Q/R/S qua EXCEL7 COM.', badge: 'Script Python' },
-      { id: 'excel_v2ok', x: 693, y: 455, w: 178, h: 66, stage: 4, track: ['prod'], title: 'Excel Sheet: V2-OK', sub: 'LUỒNG CŨ ỔN ĐỊNH', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [V2-OK]', desc: 'Sheet đang chạy sản xuất ổn định cho @GrokKian_bot (giữ nguyên 100%).', badge: 'Production' },
-      { id: 'excel_v3win', x: 693, y: 555, w: 178, h: 66, stage: 4, track: ['exp'], title: 'Excel Sheet: V3-Win', sub: 'LUỒNG TEST A/B (/plan)', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [V3-Win]', desc: 'Sheet tách riêng để nghiên cứu & test A/B prompt Grok trước khi áp dụng rộng.', badge: 'Thử nghiệm (/plan)' },
+      { id: 'std_v2', x: 693, y: 115, w: 178, h: 60, stage: 4, track: ['prod'], title: 'script_v2_standard', sub: '60–68 từ · 9 Hook', path: 'lam-video-tiktok/docs/script_v2_standard.md', desc: 'Chuẩn thoại 15s V2-OK ổn định.', badge: 'Chuẩn ổn định' },
+      { id: 'std_sb', x: 693, y: 205, w: 178, h: 64, stage: 4, track: ['exp'], title: 'script_storyboard_auto', sub: '3 bước Ảnh 1-2 -> 3 -> 4', path: 'lam-video-tiktok/docs/script_storyboard_auto.md', desc: 'Giữ trọn luật V2-OK + gắn đích danh 4 ảnh cho mỗi clip qua 3 bước Match-Cut.', badge: 'Storyboard-Auto' },
+      { id: 'excel_writer', x: 693, y: 315, w: 178, h: 68, stage: 4, track: ['prod', 'exp'], title: 'excel_v2ok_writer.py', sub: 'QA + Clone luật + COM', path: 'lam-video-tiktok/scripts/excel_v2ok_writer.py', desc: 'Kiểm đếm QA, ghi cột Q.. qua EXCEL7 COM và lưu clip_images vào hàng 14.', badge: 'Script Python' },
+      { id: 'excel_v2ok', x: 693, y: 440, w: 178, h: 66, stage: 4, track: ['prod'], title: 'Excel Sheet: V2-OK', sub: 'LUỒNG CŨ ỔN ĐỊNH', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [V2-OK]', desc: 'Sheet đang chạy sản xuất ổn định cho @GrokKian_bot (giữ nguyên 100%).', badge: 'Production' },
+      { id: 'excel_sb', x: 693, y: 545, w: 178, h: 68, stage: 4, track: ['exp'], title: 'Sheet: Storyboard-Auto', sub: 'TEST A/B 4 ẢNH (/plan)', path: 'D:\\OneDrive\\kenh tiktok\\Tui xach\\FORM LAM video 15s.xlsx [Storyboard-Auto]', desc: 'Sheet mới clone đầy đủ luật V2-OK + trình tự 3 bước bám đích danh 4 ảnh & hàng 14 clip_images.', badge: 'Storyboard-Auto' },
 
-      { id: 'ps_export', x: 959, y: 120, w: 230, h: 64, stage: 5, track: ['prod', 'exp'], title: 'export_excel_jobs.ps1', sub: 'Đọc EXCEL7 -> jobs.json', path: 'video-bot-tele/scripts/export_excel_jobs.ps1', desc: 'Copy cột Q.. sang B4:B13, tính C4:C13, gán cặp (max_pair+1) không đè file cũ.', badge: 'Skill: video-bot-tele' },
-      { id: 'bot_app', x: 959, y: 225, w: 230, h: 80, stage: 5, track: ['prod', 'graphify'], title: 'video-bot-tele-app (Graphify)', sub: '395 nodes · 1,147 edges', path: 'github.com/Biennguyen123/video-bot-tele-app', desc: 'Đã index trên Graphify: app/bot_driver.py (_safe_click), app/excel_bridge.py (write_folder_scripts), app/telegram_client.py, app/claude_script_runner.py, cli.py.', badge: 'Graphify Indexed ✓' },
-      { id: 'tele_grok', x: 959, y: 350, w: 230, h: 72, stage: 5, track: ['prod', 'exp'], title: 'Telegram MCP -> @GrokKian_bot', sub: 'Biennv (+84868689179)', path: 'chat_id: 8931917303 | @GrokKian_bot', desc: 'Gửi album 4 ảnh + script, chọn 9:16 + 15s, chờ render và tải X-1.mp4 / X-2.mp4.', badge: 'MCP Active ✓' },
-      { id: 'report_py', x: 959, y: 465, w: 230, h: 62, stage: 5, track: ['prod', 'exp'], title: 'build_report.py', sub: 'Kiểm cặp X-1 & X-2', path: 'video-bot-tele/scripts/build_report.py', desc: 'Kiểm tra dung lượng mp4, cảnh báo cặp thiếu để tránh ghép lệch thoại.', badge: 'Skill: video-bot-tele' },
-      { id: 'auto_merge', x: 959, y: 575, w: 230, h: 76, stage: 5, track: ['prod', 'exp'], title: 'auto_merge_pairs.py -> THANH_PHAM', sub: 'FFmpeg ghép ~30s (+ --add-badge)', path: 'lam-video-tiktok/scripts/auto_merge_pairs.py', desc: 'Ghép cặp đủ X-1 + X-2 (bỏ qua cặp thiếu), xuất vào video\\THANH_PHAM\\.', badge: 'Đầu ra TikTok' }
+      { id: 'ps_export', x: 959, y: 105, w: 230, h: 60, stage: 5, track: ['prod'], title: 'export_excel_jobs.ps1', sub: 'V2-OK -> jobs.json', path: 'video-bot-tele/scripts/export_excel_jobs.ps1', desc: 'Giữ nguyên cho luồng V2-OK ổn định, chống đè max_pair+1.', badge: 'Skill: video-bot-tele' },
+      { id: 'sb_export', x: 959, y: 185, w: 230, h: 62, stage: 5, track: ['exp'], title: 'storyboard_job_exporter.py', sub: 'Storyboard-Auto -> jobs.json', path: 'lam-video-tiktok/scripts/storyboard_job_exporter.py', desc: 'Xuất job đúng 4 ảnh [SOLO_01, SOLO_02, ACT_k, MOD_m] cho từng clip và chống đè max_pair+1.', badge: 'Storyboard-Auto' },
+      { id: 'bot_app', x: 959, y: 275, w: 230, h: 72, stage: 5, track: ['prod', 'graphify'], title: 'video-bot-tele-app (Graphify)', sub: '395 nodes · 1,147 edges', path: 'github.com/Biennguyen123/video-bot-tele-app', desc: 'Đã index trên Graphify: app/bot_driver.py (_safe_click), app/excel_bridge.py (write_folder_scripts), app/telegram_client.py, cli.py.', badge: 'Graphify Indexed ✓' },
+      { id: 'tele_grok', x: 959, y: 380, w: 230, h: 68, stage: 5, track: ['prod', 'exp'], title: 'Telegram MCP -> @GrokKian_bot', sub: 'Biennv (+84868689179)', path: 'chat_id: 8931917303 | @GrokKian_bot', desc: 'Gửi album 4 ảnh + script, chọn 9:16 + 15s, chờ render và tải X-1.mp4 / X-2.mp4.', badge: 'MCP Active ✓' },
+      { id: 'report_py', x: 959, y: 480, w: 230, h: 60, stage: 5, track: ['prod', 'exp'], title: 'build_report.py', sub: 'Kiểm cặp X-1 & X-2', path: 'video-bot-tele/scripts/build_report.py', desc: 'Kiểm tra dung lượng mp4, cảnh báo cặp thiếu để tránh ghép lệch thoại.', badge: 'Skill: video-bot-tele' },
+      { id: 'auto_merge', x: 959, y: 580, w: 230, h: 72, stage: 5, track: ['prod', 'exp'], title: 'auto_merge_pairs.py -> THANH_PHAM', sub: 'FFmpeg ghép ~30s (+ --add-badge)', path: 'lam-video-tiktok/scripts/auto_merge_pairs.py', desc: 'Ghép cặp đủ X-1 + X-2 (bỏ qua cặp thiếu), xuất vào video\\THANH_PHAM\\.', badge: 'Đầu ra TikTok' }
     ];
 
     const EDGES = [
       ['kalo_guide', 'kalo_web', 'bộ lọc 100đ'],
       ['kalo_web', 'hinh_goc', 'ảnh SP + thông số'],
       ['hinh_goc', 'flow_v2', 'sản xuất ổn định'],
-      ['hinh_goc', 'flow_win', 'ảnh SP + mẫu'],
+      ['hinh_goc', 'flow_sb', 'SP + mẫu'],
       ['channels_cfg', 'flow_v2', 'preset ngành'],
-      ['channels_cfg', 'flow_win', 'preset ngành'],
+      ['channels_cfg', 'flow_sb', 'preset ngành'],
       ['flow_v1', 'flow_v2', 'nhân bản'],
       ['flow_v2', 'flow_win', 'nhân bản V3'],
+      ['flow_win', 'flow_sb', 'nhân bản V4'],
       ['flow_v2', 'raw_dl', 'tải ảnh'],
-      ['flow_win', 'raw_dl', 'tải ảnh'],
+      ['flow_sb', 'raw_dl', 'tải 11 ảnh'],
       ['raw_dl', 'smart_crop', 'cắt 14% đáy'],
-      ['smart_crop', 'review_ui', 'mở web duyệt'],
-      ['review_ui', 'giai_nen', '1..3 + Girl_01..'],
+      ['smart_crop', 'gemini_gen', 'SOLO/ACT/MOD'],
+      ['gemini_gen', 'review_ui', '10 câu + 4 ảnh'],
+      ['review_ui', 'giai_nen', 'SOLO/ACT/MOD hoặc 1..3'],
       ['std_v2', 'excel_writer', 'chuẩn V2-OK'],
-      ['std_v3', 'excel_writer', 'chuẩn V3-Win'],
-      ['review_ui', 'excel_writer', 'thoại & cảnh đã sửa'],
+      ['std_sb', 'excel_writer', 'chuẩn 3 bước'],
+      ['review_ui', 'excel_writer', 'thoại & cảnh đã duyệt'],
       ['excel_writer', 'excel_v2ok', 'ghi cột Q.. (ổn định)'],
-      ['excel_writer', 'excel_v3win', 'ghi cột Q.. (test A/B)'],
-      ['giai_nen', 'ps_export', '4 ảnh/job'],
+      ['excel_writer', 'excel_sb', 'ghi cột Q.. + hàng 14'],
+      ['giai_nen', 'ps_export', '4 ảnh V2-OK'],
       ['excel_v2ok', 'ps_export', 'prompt V2-OK'],
-      ['excel_v3win', 'ps_export', 'prompt V3-Win'],
+      ['giai_nen', 'sb_export', 'SOLO+ACT+MOD'],
+      ['excel_sb', 'sb_export', 'prompt + clip_images'],
       ['excel_v2ok', 'bot_app', 'excel_bridge.py'],
-      ['ps_export', 'tele_grok', 'jobs.json'],
+      ['ps_export', 'tele_grok', 'V2 jobs.json'],
+      ['sb_export', 'tele_grok', 'storyboard_jobs.json'],
       ['bot_app', 'tele_grok', 'bot_driver.py'],
       ['tele_grok', 'report_py', 'X-1 & X-2.mp4'],
       ['report_py', 'auto_merge', 'cặp hợp lệ'],
