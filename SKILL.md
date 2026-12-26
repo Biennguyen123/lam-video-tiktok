@@ -26,6 +26,7 @@ Cấu hình 2 kênh mặc định (`gia_dung` & `tui_xach`): [config/channels.js
 - Khi cần phân tích đối thủ: vào `kalodata.com/video`, lọc `Last 7 Days` + `Is AI video: Yes`, tải `.mp4` các mẫu doanh thu cao để bóc tách nhịp cảnh và lời thoại.
 
 ## Skill nhỏ 2: Tạo Ảnh AI Google Flow (`khunghinh_storyboard_v4` & `khunghinh_win_pro`)
+- **Playbook bắt buộc khi chạy Google Flow → Grok Telegram:** Đọc [docs/google_flow_to_grok_playbook.md](./docs/google_flow_to_grok_playbook.md) (khóa 1 khung đơn `NO collage / split-screen`, nhịp nghỉ chống bot `15–25s` giữa prompt / `45–60s` giữa sản phẩm / tối đa `3 sản phẩm/lô`, và cắt 14% đáy bỏ ngôi sao Flow về `1080×1920` trước khi nạp `@GrokKian_bot`).
 - **URL Flow Tool `khunghinh_storyboard_v4` (Kiểm soát tình tiết 3 nhóm SOLO/ACT/MOD):** `https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/97a1cd23-e414-4908-af48-a6ec797dbe6d`
 - **URL Flow Tool `khunghinh_win_pro` (Bản V3-Win):** `https://flow.google.com/project/85aa327f-160d-46ee-828f-ad737f87b66c/tool/e078d649-8011-4e13-8d06-0d6850c62c2d`
 - *(Giữ nguyên 2 bản backup ổn định: `khunghinhchuan` `46813d48-...` và `khunghinhchuan V2` `117374a6-...`.)*
